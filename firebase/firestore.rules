@@ -1,0 +1,100 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper: is the request authenticated?
+    function isAuth() {
+      return request.auth != null;
+    }
+
+    // Helper: get the requesting user's document
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    // Helper: is the user linked to this location?
+    function isLinkedToLocation(locationId) {
+      return isAuth() && getUserData().locationId == locationId;
+    }
+
+    // Helper: is the user an owner?
+    function isOwner() {
+      return isAuth() && getUserData().role == 'owner';
+    }
+
+    // Helper: is the user an owner of this location?
+    function isOwnerOfLocation(locationId) {
+      return isLinkedToLocation(locationId) && getUserData().role == 'owner';
+    }
+
+    // --- Users ---
+    match /users/{userId} {
+      allow read: if isAuth() && (
+        request.auth.uid == userId ||
+        (isOwner() && resource.data.locationId == getUserData().locationId)
+      );
+      allow create: if isAuth() && request.auth.uid == userId;
+      allow update: if isAuth() && request.auth.uid == userId;
+    }
+
+    // --- Locations ---
+    match /locations/{locationId} {
+      allow read: if isLinkedToLocation(locationId);
+      allow create: if isAuth();
+      allow update: if isOwnerOfLocation(locationId);
+
+      // --- Shifts ---
+      match /shifts/{shiftId} {
+        allow read: if isLinkedToLocation(locationId);
+        allow create: if isLinkedToLocation(locationId);
+        allow update: if isLinkedToLocation(locationId);
+        allow delete: if isOwnerOfLocation(locationId);
+
+        // --- Log Entries ---
+        match /logEntries/{entryId} {
+          allow read: if isLinkedToLocation(locationId);
+          allow create: if isLinkedToLocation(locationId);
+          allow update: if isLinkedToLocation(locationId);
+        }
+      }
+    }
+
+    // --- Staff Invites ---
+    match /staffInvites/{inviteId} {
+      allow read: if isAuth();
+      allow create: if isOwner();
+      allow update: if isAuth();
+    }
+
+    // --- Templates ---
+    match /templates/{templateId} {
+      allow read: if isAuth();
+      allow create: if isOwner();
+      allow update: if isOwner();
+    }
+
+    // --- Credentials ---
+    match /credentials/{credentialId} {
+      allow read: if isAuth() && (
+        resource.data.userId == request.auth.uid ||
+        isOwnerOfLocation(resource.data.locationId)
+      );
+      allow create: if isAuth() && (
+        request.resource.data.userId == request.auth.uid ||
+        isOwnerOfLocation(request.resource.data.locationId)
+      );
+      allow update: if isAuth() && (
+        resource.data.userId == request.auth.uid ||
+        isOwnerOfLocation(resource.data.locationId)
+      );
+    }
+
+    // --- Overrides (immutable) ---
+    match /overrides/{overrideId} {
+      allow read: if isAuth() && isLinkedToLocation(resource.data.locationId);
+      allow create: if isOwner();
+      // No update or delete allowed
+    }
+  }
+}
