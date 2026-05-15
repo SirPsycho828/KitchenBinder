@@ -27,7 +27,7 @@ export function ProtectedRoute({ children, requiredRole }: ProtectedRouteProps) 
   }
 
   // User has no location - needs onboarding
-  if (!user.locationId) {
+  if (!user.locationIds || user.locationIds.length === 0) {
     return <Navigate to="/onboarding" replace />
   }
 

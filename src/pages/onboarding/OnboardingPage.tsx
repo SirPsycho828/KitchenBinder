@@ -91,7 +91,8 @@ export function OnboardingPage() {
         phone,
         displayName: "",
         role: "owner",
-        locationId: locationRef.id,
+        locationIds: [locationRef.id],
+        activeLocationId: locationRef.id,
         createdAt: serverTimestamp(),
         lastActiveAt: serverTimestamp(),
       })
@@ -100,9 +101,11 @@ export function OnboardingPage() {
       batch.set(locationRef, {
         ownerId: uid,
         name: "",
+        address: "",
         type: kitchenType,
         cityCode,
         timezone: CITY_TIMEZONE_MAP[cityCode],
+        expectedShiftTime: null,
         activeShiftId: null,
         createdAt: serverTimestamp(),
       })
