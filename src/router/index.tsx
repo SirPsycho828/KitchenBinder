@@ -13,15 +13,8 @@ import { ShiftDetailPage } from "@/pages/shift/ShiftDetailPage"
 import { TemplateListPage } from "@/pages/settings/TemplateListPage"
 import { TemplateEditPage } from "@/pages/settings/TemplateEditPage"
 import { SystemTemplateBrowsePage } from "@/pages/settings/SystemTemplateBrowsePage"
-
-// Placeholder pages - will be implemented in later phases
-function PlaceholderPage({ name }: { name: string }) {
-  return (
-    <div className="flex-1 flex items-center justify-center">
-      <p className="text-sm text-neutral-600">{name} - Coming soon</p>
-    </div>
-  )
-}
+import { CredentialsPage } from "@/pages/CredentialsPage"
+import { AuditLogPage } from "@/pages/settings/AuditLogPage"
 
 export const router = createBrowserRouter([
   {
@@ -60,7 +53,7 @@ export const router = createBrowserRouter([
     path: "/credentials",
     element: (
       <ProtectedRoute>
-        <PlaceholderPage name="Credentials" />
+        <CredentialsPage />
       </ProtectedRoute>
     ),
   },
@@ -125,6 +118,14 @@ export const router = createBrowserRouter([
     element: (
       <ProtectedRoute requiredRole="owner">
         <SystemTemplateBrowsePage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/settings/audit-log",
+    element: (
+      <ProtectedRoute requiredRole="owner">
+        <AuditLogPage />
       </ProtectedRoute>
     ),
   },

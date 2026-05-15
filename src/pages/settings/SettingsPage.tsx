@@ -27,6 +27,11 @@ const ownerLinks: NavItem[] = [
     description: "Invite and manage team members",
   },
   {
+    label: "Audit Log",
+    to: "/settings/audit-log",
+    description: "Credential override history",
+  },
+  {
     label: "Profile",
     to: "/settings/profile",
     description: "Your name and account",
