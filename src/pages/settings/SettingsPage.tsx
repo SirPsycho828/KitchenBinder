@@ -15,6 +15,11 @@ const ownerLinks: NavItem[] = [
     description: "Kitchen name, type, city, timezone",
   },
   {
+    label: "Templates",
+    to: "/settings/templates",
+    description: "Shift checklists and inspection items",
+  },
+  {
     label: "Staff",
     to: "/settings/staff",
     description: "Invite and manage team members",

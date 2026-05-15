@@ -10,6 +10,9 @@ import { StaffPage } from "@/pages/settings/StaffPage"
 import { ShiftPage } from "@/pages/ShiftPage"
 import { HistoryPage } from "@/pages/HistoryPage"
 import { ShiftDetailPage } from "@/pages/shift/ShiftDetailPage"
+import { TemplateListPage } from "@/pages/settings/TemplateListPage"
+import { TemplateEditPage } from "@/pages/settings/TemplateEditPage"
+import { SystemTemplateBrowsePage } from "@/pages/settings/SystemTemplateBrowsePage"
 
 // Placeholder pages - will be implemented in later phases
 function PlaceholderPage({ name }: { name: string }) {
@@ -90,6 +93,38 @@ export const router = createBrowserRouter([
     element: (
       <ProtectedRoute requiredRole="owner">
         <StaffPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/settings/templates",
+    element: (
+      <ProtectedRoute requiredRole="owner">
+        <TemplateListPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/settings/templates/new",
+    element: (
+      <ProtectedRoute requiredRole="owner">
+        <TemplateEditPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/settings/templates/edit/:id",
+    element: (
+      <ProtectedRoute requiredRole="owner">
+        <TemplateEditPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/settings/templates/browse",
+    element: (
+      <ProtectedRoute requiredRole="owner">
+        <SystemTemplateBrowsePage />
       </ProtectedRoute>
     ),
   },
