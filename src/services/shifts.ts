@@ -3,6 +3,7 @@ import {
   getDoc,
   collection,
   query,
+  where,
   orderBy,
   limit,
   getDocs,
@@ -113,6 +114,34 @@ export async function getShiftHistory(
   return {
     shifts: snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Shift),
     lastDoc: snap.docs[snap.docs.length - 1] ?? null,
+  }
+}
+
+export async function getClosedShifts(
+  locationId: string,
+  pageSize = 20,
+  lastDoc?: DocumentSnapshot
+) {
+  let q = query(
+    shiftsCol(locationId),
+    where("status", "==", "closed"),
+    orderBy("closedAt", "desc"),
+    limit(pageSize)
+  )
+  if (lastDoc) {
+    q = query(
+      shiftsCol(locationId),
+      where("status", "==", "closed"),
+      orderBy("closedAt", "desc"),
+      startAfter(lastDoc),
+      limit(pageSize)
+    )
+  }
+  const snap = await getDocs(q)
+  return {
+    shifts: snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Shift),
+    lastDoc: snap.docs[snap.docs.length - 1] ?? null,
+    hasMore: snap.docs.length === pageSize,
   }
 }
 

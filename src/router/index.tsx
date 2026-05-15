@@ -8,6 +8,8 @@ import { ProfilePage } from "@/pages/settings/ProfilePage"
 import { LocationSettingsPage } from "@/pages/settings/LocationSettingsPage"
 import { StaffPage } from "@/pages/settings/StaffPage"
 import { ShiftPage } from "@/pages/ShiftPage"
+import { HistoryPage } from "@/pages/HistoryPage"
+import { ShiftDetailPage } from "@/pages/shift/ShiftDetailPage"
 
 // Placeholder pages - will be implemented in later phases
 function PlaceholderPage({ name }: { name: string }) {
@@ -39,7 +41,15 @@ export const router = createBrowserRouter([
     path: "/history",
     element: (
       <ProtectedRoute>
-        <PlaceholderPage name="History" />
+        <HistoryPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/history/:shiftId",
+    element: (
+      <ProtectedRoute>
+        <ShiftDetailPage />
       </ProtectedRoute>
     ),
   },
