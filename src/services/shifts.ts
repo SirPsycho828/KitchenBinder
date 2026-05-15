@@ -9,6 +9,8 @@ import {
   startAfter,
   serverTimestamp,
   writeBatch,
+  updateDoc,
+  increment,
   type DocumentSnapshot,
 } from "firebase/firestore"
 import { db } from "@/lib/firebase"
@@ -112,4 +114,27 @@ export async function getShiftHistory(
     shifts: snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Shift),
     lastDoc: snap.docs[snap.docs.length - 1] ?? null,
   }
+}
+
+export async function updateShiftPhotoCount(
+  locationId: string,
+  shiftId: string,
+  delta: number
+) {
+  await updateDoc(doc(db, "locations", locationId, "shifts", shiftId), {
+    photoCount: increment(delta),
+  })
+}
+
+export async function deleteShift(locationId: string, shiftId: string) {
+  // Delete all log entries first
+  const entriesSnap = await getDocs(
+    collection(db, "locations", locationId, "shifts", shiftId, "logEntries")
+  )
+  const batch = writeBatch(db)
+  for (const entry of entriesSnap.docs) {
+    batch.delete(entry.ref)
+  }
+  batch.delete(doc(db, "locations", locationId, "shifts", shiftId))
+  await batch.commit()
 }
