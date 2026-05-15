@@ -3,6 +3,8 @@ import { ProtectedRoute } from "./ProtectedRoute"
 import { LoginPage } from "@/pages/LoginPage"
 import { OnboardingPage } from "@/pages/onboarding/OnboardingPage"
 import { NotFoundPage } from "@/pages/NotFoundPage"
+import { SettingsPage } from "@/pages/settings/SettingsPage"
+import { ProfilePage } from "@/pages/settings/ProfilePage"
 
 // Placeholder pages - will be implemented in later phases
 function PlaceholderPage({ name }: { name: string }) {
@@ -49,8 +51,32 @@ export const router = createBrowserRouter([
   {
     path: "/settings",
     element: (
+      <ProtectedRoute>
+        <SettingsPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/settings/profile",
+    element: (
+      <ProtectedRoute>
+        <ProfilePage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/settings/location",
+    element: (
       <ProtectedRoute requiredRole="owner">
-        <PlaceholderPage name="Settings" />
+        <PlaceholderPage name="Location Settings" />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/settings/staff",
+    element: (
+      <ProtectedRoute requiredRole="owner">
+        <PlaceholderPage name="Staff Settings" />
       </ProtectedRoute>
     ),
   },

@@ -1,0 +1,75 @@
+import { Link } from "react-router"
+import { useAuth } from "@/hooks/useAuth"
+import { Button } from "@/components/ui/button"
+
+interface NavItem {
+  label: string
+  to: string
+  description: string
+}
+
+const ownerLinks: NavItem[] = [
+  {
+    label: "Location",
+    to: "/settings/location",
+    description: "Kitchen name, type, city, timezone",
+  },
+  {
+    label: "Staff",
+    to: "/settings/staff",
+    description: "Invite and manage team members",
+  },
+  {
+    label: "Profile",
+    to: "/settings/profile",
+    description: "Your name and account",
+  },
+]
+
+const staffLinks: NavItem[] = [
+  {
+    label: "Profile",
+    to: "/settings/profile",
+    description: "Your name and account",
+  },
+]
+
+export function SettingsPage() {
+  const { user, signOut } = useAuth()
+
+  const links = user?.role === "owner" ? ownerLinks : staffLinks
+
+  return (
+    <div className="flex-1 overflow-y-auto">
+      <div className="max-w-lg mx-auto p-4 space-y-2">
+        <h1 className="text-xl font-semibold text-neutral-900 mb-4">Settings</h1>
+
+        <div className="rounded-xl border border-neutral-200 bg-white overflow-hidden divide-y divide-neutral-200">
+          {links.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className="flex items-center justify-between px-4 py-4 hover:bg-neutral-50 active:bg-neutral-100 transition-colors"
+            >
+              <div className="flex flex-col gap-0.5">
+                <span className="text-sm font-medium text-neutral-900">{item.label}</span>
+                <span className="text-xs text-neutral-500">{item.description}</span>
+              </div>
+              <span className="text-neutral-400 text-lg leading-none ml-3">›</span>
+            </Link>
+          ))}
+        </div>
+
+        <div className="pt-4">
+          <Button
+            variant="destructive"
+            className="w-full"
+            onClick={() => signOut()}
+          >
+            Sign Out
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}
