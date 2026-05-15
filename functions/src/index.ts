@@ -1,5 +1,6 @@
 export { onShiftClose } from "./onShiftClose"
 export { checkCredentialExpiry } from "./checkCredentialExpiry"
 export { checkShiftNotOpened } from "./checkShiftNotOpened"
+export { migrateToV2 } from "./migrateToV2"
 export { generatePDF } from "./generatePDF"
 export { cleanupExpiredExports } from "./cleanupExpiredExports"
