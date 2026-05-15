@@ -7,6 +7,9 @@ import {
 } from "@/services/logEntries"
 import { cn } from "@/lib/utils"
 import type { LogEntry } from "@/types"
+import { PhotoCapture } from "./PhotoCapture"
+import { PhotoThumbnail } from "./PhotoThumbnail"
+import { PhotoViewer } from "./PhotoViewer"
 
 interface LogEntryItemProps {
   entry: LogEntry
@@ -25,6 +28,7 @@ export function LogEntryItem({
   shiftId,
   userId,
   readOnly = false,
+  shiftPhotoCount = 0,
   minValue,
   maxValue,
 }: LogEntryItemProps) {
@@ -32,6 +36,8 @@ export function LogEntryItem({
   const [tempValue, setTempValue] = useState(entry.value ?? "")
   const [notes, setNotes] = useState(entry.notes ?? "")
   const [saving, setSaving] = useState(false)
+  const [viewerOpen, setViewerOpen] = useState(false)
+  const [viewerPhotoId, setViewerPhotoId] = useState<string>("")
 
   const isTemperature = entry.type === "temperature"
   const hasValue = tempValue.trim() !== ""
@@ -201,25 +207,55 @@ export function LogEntryItem({
           )}
         </div>
 
-        {/* Photo count badge */}
-        <div className="flex-shrink-0 flex items-center gap-1 text-neutral-400">
-          <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"
+        {/* Photo capture button */}
+        {!readOnly && (
+          <div
+            className="flex-shrink-0"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <PhotoCapture
+              locationId={locationId}
+              shiftId={shiftId}
+              entryId={entry.id}
+              photoIds={entry.photoIds}
+              shiftPhotoCount={shiftPhotoCount}
+              onPhotoAdded={() => {}}
             />
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z"
-            />
-          </svg>
-          {entry.photoIds.length > 0 && (
+          </div>
+        )}
+        {/* Read-only photo count badge */}
+        {readOnly && entry.photoIds.length > 0 && (
+          <div className="flex-shrink-0 flex items-center gap-1 text-neutral-400">
+            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"
+              />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z"
+              />
+            </svg>
             <span className="text-xs font-medium">{entry.photoIds.length}</span>
-          )}
-        </div>
+          </div>
+        )}
       </div>
+
+      {/* Photo viewer modal */}
+      <PhotoViewer
+        open={viewerOpen}
+        onClose={() => setViewerOpen(false)}
+        locationId={locationId}
+        shiftId={shiftId}
+        photoIds={entry.photoIds}
+        initialPhotoId={viewerPhotoId}
+        entryId={entry.id}
+        shiftPhotoCount={shiftPhotoCount}
+        readOnly={readOnly}
+        onPhotoDeleted={() => {}}
+      />
 
       {/* Expanded view */}
       {expanded && (
@@ -278,31 +314,20 @@ export function LogEntryItem({
             )
           )}
 
-          {/* Photo thumbnails (placeholder) */}
+          {/* Photo thumbnails */}
           {entry.photoIds.length > 0 && (
-            <div className="flex gap-2">
-              <span className="text-xs text-neutral-500 self-center">
-                Photos:
-              </span>
+            <div className="flex gap-2 flex-wrap">
               {entry.photoIds.map((pid) => (
-                <div
+                <PhotoThumbnail
                   key={pid}
-                  className="h-12 w-12 rounded bg-neutral-200 flex items-center justify-center"
-                >
-                  <svg
-                    className="h-5 w-5 text-neutral-400"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={1.5}
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.41a2.25 2.25 0 013.182 0l2.909 2.91M3.75 21h16.5a2.25 2.25 0 002.25-2.25V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z"
-                    />
-                  </svg>
-                </div>
+                  locationId={locationId}
+                  shiftId={shiftId}
+                  photoId={pid}
+                  onTap={() => {
+                    setViewerPhotoId(pid)
+                    setViewerOpen(true)
+                  }}
+                />
               ))}
             </div>
           )}
