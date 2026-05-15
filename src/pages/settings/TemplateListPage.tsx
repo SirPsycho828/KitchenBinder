@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router"
 import { collection, query, where, getDocs } from "firebase/firestore"
 import { db } from "@/lib/firebase"
-import { useAuth } from "@/hooks/useAuth"
 import { useLocation } from "@/hooks/useLocation"
 import { getTemplatesForLocation } from "@/services/templates"
 import { Button } from "@/components/ui/button"
@@ -18,7 +17,6 @@ async function getAllTemplatesForLocation(locationId: string) {
 
 export function TemplateListPage() {
   const navigate = useNavigate()
-  const { user } = useAuth()
   const { activeLocation } = useLocation()
 
   const [activeTemplates, setActiveTemplates] = useState<Template[]>([])

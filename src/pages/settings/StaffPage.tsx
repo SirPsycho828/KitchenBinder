@@ -3,7 +3,7 @@ import { useNavigate } from "react-router"
 import { toast } from "sonner"
 import { useAuth } from "@/hooks/useAuth"
 import { useLocation } from "@/hooks/useLocation"
-import { getStaffForLocation, updateUser } from "@/services/users"
+import { getStaffForLocation, removeUserFromLocation } from "@/services/users"
 import { getPendingInvitesForLocation, deleteInvite } from "@/services/staffInvites"
 import { InviteStaffDialog } from "@/components/InviteStaffDialog"
 import { Button } from "@/components/ui/button"
@@ -60,7 +60,7 @@ export function StaffPage() {
     if (!confirmed) return
 
     try {
-      await updateUser(member.id, { locationId: null })
+      if (activeLocation) await removeUserFromLocation(member.id, activeLocation.id)
       toast.success("Staff member removed")
       await loadData()
     } catch {

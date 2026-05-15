@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router"
-import { useAuth } from "@/hooks/useAuth"
 import { useLocation } from "@/hooks/useLocation"
 import { getOverridesForLocation } from "@/services/overrides"
 import { getCredentialsForLocation } from "@/services/credentials"
@@ -37,7 +36,6 @@ function formatDateTime(ts: { toDate(): Date } | null | undefined): string {
 
 export function AuditLogPage() {
   const navigate = useNavigate()
-  const { user } = useAuth()
   const { activeLocation } = useLocation()
 
   const [overrides, setOverrides] = useState<Override[]>([])

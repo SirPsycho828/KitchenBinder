@@ -2,7 +2,8 @@ import { useState } from "react"
 import { Link } from "react-router"
 import { toast } from "sonner"
 import { useAuth } from "@/hooks/useAuth"
-import { updateUser } from "@/services/users"
+import { updateUser, removeUserFromLocation } from "@/services/users"
+import { useLocation } from "@/hooks/useLocation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
@@ -19,6 +20,7 @@ function formatPhone(raw: string): string {
 
 export function ProfilePage() {
   const { user, signOut } = useAuth()
+  const { activeLocation } = useLocation()
 
   const [displayName, setDisplayName] = useState(user?.displayName ?? "")
   const [saving, setSaving] = useState(false)
@@ -47,7 +49,7 @@ export function ProfilePage() {
     if (!confirmed) return
 
     try {
-      await updateUser(user.id, { locationId: null })
+      if (activeLocation) await removeUserFromLocation(user.id, activeLocation.id)
       await signOut()
     } catch {
       toast.error("Something went wrong. Please try again.")

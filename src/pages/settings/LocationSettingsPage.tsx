@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router"
 import { toast } from "sonner"
-import { useAuth } from "@/hooks/useAuth"
 import { useLocation } from "@/hooks/useLocation"
 import { updateLocation } from "@/services/locations"
 import { Input } from "@/components/ui/input"
@@ -42,7 +41,6 @@ interface FieldErrors {
 
 export function LocationSettingsPage() {
   const navigate = useNavigate()
-  const { user } = useAuth()
   const { activeLocation, loading: locationLoading } = useLocation()
 
   const [location, setLocation] = useState<Location | null>(null)

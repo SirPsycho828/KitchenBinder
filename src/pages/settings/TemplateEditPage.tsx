@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react"
 import { useNavigate, useParams } from "react-router"
 import { toast } from "sonner"
-import { useAuth } from "@/hooks/useAuth"
 import { useLocation } from "@/hooks/useLocation"
 import {
   getTemplate,
@@ -39,7 +38,6 @@ const UNIT_OPTIONS: { value: TemperatureUnit; label: string }[] = [
 export function TemplateEditPage() {
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
-  const { user } = useAuth()
   const { activeLocation } = useLocation()
 
   const isNew = !id

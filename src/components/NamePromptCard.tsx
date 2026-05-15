@@ -1,6 +1,5 @@
 import { useState } from "react"
 import { toast } from "sonner"
-import { useAuth } from "@/hooks/useAuth"
 import { useLocation } from "@/hooks/useLocation"
 import { updateLocation } from "@/services/locations"
 import { Card, CardContent } from "@/components/ui/card"
@@ -10,7 +9,6 @@ import { Input } from "@/components/ui/input"
 const DISMISS_KEY = "namePromptDismissed"
 
 export function NamePromptCard() {
-  const { user } = useAuth()
   const { activeLocation } = useLocation()
   const [dismissed, setDismissed] = useState(
     () => localStorage.getItem(DISMISS_KEY) === "true"

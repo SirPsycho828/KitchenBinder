@@ -9,6 +9,7 @@ import {
   where,
   getDocs,
   arrayUnion,
+  arrayRemove,
 } from "firebase/firestore"
 import { db } from "@/lib/firebase"
 import type { User } from "@/types"
@@ -66,4 +67,11 @@ export async function getStaffForLocation(locationId: string) {
 
 export async function getUsersForLocation(locationId: string) {
   return getStaffForLocation(locationId)
+}
+
+export async function removeUserFromLocation(uid: string, locationId: string) {
+  await updateDoc(doc(db, "users", uid), {
+    locationIds: arrayRemove(locationId),
+    activeLocationId: null,
+  })
 }

@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router"
 import { toast } from "sonner"
-import { useAuth } from "@/hooks/useAuth"
 import { useLocation } from "@/hooks/useLocation"
 import {
   getSystemTemplatesForOnboarding,
@@ -13,7 +12,6 @@ import type { Template } from "@/types"
 
 export function SystemTemplateBrowsePage() {
   const navigate = useNavigate()
-  const { user } = useAuth()
   const { activeLocation, loading: locationLoading } = useLocation()
 
   const [templates, setTemplates] = useState<Template[]>([])
