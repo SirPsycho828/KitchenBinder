@@ -1,6 +1,7 @@
 import {
   doc,
   setDoc,
+  updateDoc,
   collection,
   query,
   where,
@@ -27,6 +28,10 @@ export async function createOverride(data: {
     createdAt: serverTimestamp(),
   })
   return ref.id
+}
+
+export async function updateOverrideShiftId(overrideId: string, shiftId: string) {
+  await updateDoc(doc(db, "overrides", overrideId), { shiftId })
 }
 
 export async function getOverridesForLocation(locationId: string) {

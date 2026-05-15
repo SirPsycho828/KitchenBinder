@@ -1,12 +1,23 @@
 import { useState, useEffect } from "react"
+import { useNavigate } from "react-router"
 import { toast } from "sonner"
 import { getTemplatesForLocation, getTemplate } from "@/services/templates"
 import { getCredentialsForUser } from "@/services/credentials"
 import { openShift } from "@/services/shifts"
+import { updateOverrideShiftId } from "@/services/overrides"
+import { OverrideDialog } from "@/components/OverrideDialog"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import type { Template, TemplateSnapshot } from "@/types"
+import type { Template, TemplateSnapshot, Credential, CredentialType } from "@/types"
+
+const CREDENTIAL_LABELS: Record<CredentialType, string> = {
+  food_handler: "Food Handler Card",
+  servsafe: "ServSafe Certificate",
+  business_license: "Business License",
+  health_permit: "Health Permit",
+  other: "Other",
+}
 
 interface OpenShiftFlowProps {
   locationId: string
@@ -21,10 +32,25 @@ export function OpenShiftFlow({
   userRole,
   onShiftOpened,
 }: OpenShiftFlowProps) {
+  const navigate = useNavigate()
   const [templates, setTemplates] = useState<Template[]>([])
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [loadingTemplates, setLoadingTemplates] = useState(true)
+
+  // Expired credential tracking for staff
   const [expiredCredential, setExpiredCredential] = useState(false)
+
+  // Expired credentials list for owner override flow
+  const [expiredCreds, setExpiredCreds] = useState<Credential[]>([])
+  // Index into expiredCreds for the current override dialog
+  const [overrideIndex, setOverrideIndex] = useState(0)
+  // Whether owner has acknowledged the expired cred warning and is now overriding
+  const [overrideDialogOpen, setOverrideDialogOpen] = useState(false)
+  // Accumulated override IDs to back-fill shiftId after shift is created
+  const [pendingOverrideIds, setPendingOverrideIds] = useState<string[]>([])
+  // Whether all overrides are done and we should proceed to start the shift
+  const [overridesComplete, setOverridesComplete] = useState(false)
+
   const [starting, setStarting] = useState(false)
 
   useEffect(() => {
@@ -36,12 +62,12 @@ export function OpenShiftFlow({
           getCredentialsForUser(userId),
         ])
         setTemplates(tmpl)
-        // Auto-select if exactly one template
         if (tmpl.length === 1) {
           setSelectedId(tmpl[0].id)
         }
-        const hasExpired = creds.some((c) => c.status === "expired")
-        setExpiredCredential(hasExpired)
+        const expired = creds.filter((c) => c.status === "expired")
+        setExpiredCredential(expired.length > 0)
+        setExpiredCreds(expired)
       } catch {
         toast.error("Failed to load shift data")
       } finally {
@@ -60,7 +86,6 @@ export function OpenShiftFlow({
         toast.error("Template not found")
         return
       }
-      // Build TemplateSnapshot (omit createdAt, updatedAt, isActive)
       const snapshot: TemplateSnapshot = {
         id: fullTemplate.id,
         locationId: fullTemplate.locationId,
@@ -70,7 +95,13 @@ export function OpenShiftFlow({
         cityCode: fullTemplate.cityCode,
         items: fullTemplate.items,
       }
-      await openShift(locationId, userId, selectedId, snapshot)
+      const shiftId = await openShift(locationId, userId, selectedId, snapshot)
+      // Back-fill shiftId on all override records created during this flow
+      if (pendingOverrideIds.length > 0) {
+        await Promise.all(
+          pendingOverrideIds.map((oid) => updateOverrideShiftId(oid, shiftId))
+        )
+      }
       toast.success("Shift started")
       onShiftOpened()
     } catch {
@@ -80,6 +111,23 @@ export function OpenShiftFlow({
     }
   }
 
+  function handleOverrideComplete(overrideId: string) {
+    const newIds = [...pendingOverrideIds, overrideId]
+    setPendingOverrideIds(newIds)
+    setOverrideDialogOpen(false)
+
+    const nextIndex = overrideIndex + 1
+    if (nextIndex < expiredCreds.length) {
+      // More expired creds — move to next
+      setOverrideIndex(nextIndex)
+      setOverrideDialogOpen(true)
+    } else {
+      // All overrides done — allow shift to start
+      setOverridesComplete(true)
+    }
+  }
+
+  // --- Loading ---
   if (loadingTemplates) {
     return (
       <div className="flex-1 flex items-center justify-center">
@@ -88,7 +136,7 @@ export function OpenShiftFlow({
     )
   }
 
-  // Blocking state: staff with expired credential
+  // --- Blocking: staff with expired credential ---
   if (expiredCredential && userRole === "staff") {
     return (
       <div className="flex-1 flex flex-col items-center justify-center px-6 text-center gap-3">
@@ -99,6 +147,74 @@ export function OpenShiftFlow({
     )
   }
 
+  // --- Blocking: owner with expired credentials (pre-override) ---
+  if (expiredCreds.length > 0 && userRole === "owner" && !overridesComplete) {
+    const currentCred = expiredCreds[overrideIndex]
+    return (
+      <div className="flex-1 flex flex-col px-4 pt-6 pb-8 gap-5">
+        <div>
+          <h1 className="text-xl font-semibold">Expired Credentials</h1>
+          <p className="text-sm text-neutral-500 mt-1">
+            The following{" "}
+            {expiredCreds.length === 1 ? "credential has" : "credentials have"} expired
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-3">
+          {expiredCreds.map((cred) => {
+            const label =
+              cred.type === "other" && cred.customLabel
+                ? cred.customLabel
+                : CREDENTIAL_LABELS[cred.type]
+            const expiryDate = cred.expiresAt.toDate().toLocaleDateString(undefined, {
+              year: "numeric",
+              month: "short",
+              day: "numeric",
+            })
+            return (
+              <Card key={cred.id} className="border-red-200 bg-red-50">
+                <CardContent className="pt-3 pb-3">
+                  <p className="text-sm font-medium text-red-900">{label}</p>
+                  <p className="text-xs text-red-700 mt-0.5">Expired {expiryDate}</p>
+                </CardContent>
+              </Card>
+            )
+          })}
+        </div>
+
+        <div className="mt-auto flex flex-col gap-3">
+          <Button
+            variant="outline"
+            className="w-full"
+            onClick={() => navigate("/credentials")}
+          >
+            Update Credential
+          </Button>
+          <Button
+            variant="destructive"
+            className="w-full"
+            onClick={() => setOverrideDialogOpen(true)}
+          >
+            Override and Start Shift
+          </Button>
+        </div>
+
+        {/* Override dialog — steps through each expired credential */}
+        {overrideDialogOpen && currentCred && (
+          <OverrideDialog
+            open={overrideDialogOpen}
+            onClose={() => setOverrideDialogOpen(false)}
+            credential={currentCred}
+            locationId={locationId}
+            userId={userId}
+            onOverrideComplete={handleOverrideComplete}
+          />
+        )}
+      </div>
+    )
+  }
+
+  // --- Normal shift start (no expired creds, or all overrides complete) ---
   return (
     <div className="flex-1 flex flex-col px-4 pt-6 pb-8 gap-6">
       <div>
@@ -107,17 +223,6 @@ export function OpenShiftFlow({
           <p className="text-sm text-neutral-500 mt-1">Pick a checklist</p>
         )}
       </div>
-
-      {/* Owner with expired credential — non-blocking warning */}
-      {expiredCredential && userRole === "owner" && (
-        <Card className="border-amber-200 bg-amber-50">
-          <CardContent className="pt-4 pb-4">
-            <p className="text-sm text-amber-800">
-              You have an expired credential. Update it in Settings to stay compliant.
-            </p>
-          </CardContent>
-        </Card>
-      )}
 
       {templates.length === 0 ? (
         <div className="flex-1 flex items-center justify-center">
