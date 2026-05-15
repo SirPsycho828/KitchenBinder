@@ -1,0 +1,55 @@
+[
+  {
+    "templateCode": "miami_food_truck",
+    "name": "Daily Shift — Miami-Dade (Food Truck)",
+    "cityCode": "miami",
+    "kitchenTypes": ["food_truck"],
+    "items": [
+      { "label": "Walk-in cooler temperature", "type": "temperature", "required": true, "unit": "F", "minValue": 33, "maxValue": 40 },
+      { "label": "Hot holding food temperature", "type": "temperature", "required": true, "unit": "F", "minValue": 135, "maxValue": null },
+      { "label": "Prep station surface temperature", "type": "temperature", "required": true, "unit": "F", "minValue": 33, "maxValue": 41 },
+      { "label": "Handwashing stations stocked and accessible", "type": "checklist", "required": true, "unit": null, "minValue": null, "maxValue": null },
+      { "label": "Sanitizer solution at correct concentration", "type": "checklist", "required": true, "unit": null, "minValue": null, "maxValue": null },
+      { "label": "No bare-hand contact with ready-to-eat food", "type": "checklist", "required": true, "unit": null, "minValue": null, "maxValue": null },
+      { "label": "Food contact surfaces clean and sanitized", "type": "checklist", "required": true, "unit": null, "minValue": null, "maxValue": null },
+      { "label": "Employee illness policy reviewed with staff", "type": "checklist", "required": true, "unit": null, "minValue": null, "maxValue": null },
+      { "label": "Hurricane preparedness plan on file", "type": "checklist", "required": false, "unit": null, "minValue": null, "maxValue": null },
+      { "label": "Fire extinguisher inspection current (within 12 months)", "type": "checklist", "required": true, "unit": null, "minValue": null, "maxValue": null },
+      { "label": "Fresh water tank level check", "type": "checklist", "required": true, "unit": null, "minValue": null, "maxValue": null },
+      { "label": "Wastewater tank capacity check (not full)", "type": "checklist", "required": true, "unit": null, "minValue": null, "maxValue": null },
+      { "label": "Generator operational check", "type": "checklist", "required": false, "unit": null, "minValue": null, "maxValue": null },
+      { "label": "Commissary agreement on file and current", "type": "checklist", "required": true, "unit": null, "minValue": null, "maxValue": null },
+      { "label": "Vehicle cleanliness exterior check", "type": "checklist", "required": true, "unit": null, "minValue": null, "maxValue": null },
+      { "label": "Propane/gas connections secure", "type": "checklist", "required": true, "unit": null, "minValue": null, "maxValue": null },
+      { "label": "Service window and screens clean and intact", "type": "checklist", "required": true, "unit": null, "minValue": null, "maxValue": null },
+      { "label": "Clean and sanitize all prep surfaces", "type": "cleaning", "required": true, "unit": null, "minValue": null, "maxValue": null },
+      { "label": "Wipe down equipment exteriors", "type": "cleaning", "required": true, "unit": null, "minValue": null, "maxValue": null },
+      { "label": "Empty and clean trash receptacles", "type": "cleaning", "required": true, "unit": null, "minValue": null, "maxValue": null }
+    ]
+  },
+  {
+    "templateCode": "miami_fixed",
+    "name": "Daily Shift — Miami-Dade",
+    "cityCode": "miami",
+    "kitchenTypes": ["ghost_kitchen", "commissary", "small_kitchen"],
+    "items": [
+      { "label": "Walk-in cooler temperature", "type": "temperature", "required": true, "unit": "F", "minValue": 33, "maxValue": 40 },
+      { "label": "Walk-in freezer temperature", "type": "temperature", "required": true, "unit": "F", "minValue": -10, "maxValue": 0 },
+      { "label": "Hot holding food temperature", "type": "temperature", "required": true, "unit": "F", "minValue": 135, "maxValue": null },
+      { "label": "Prep station surface temperature", "type": "temperature", "required": true, "unit": "F", "minValue": 33, "maxValue": 41 },
+      { "label": "Dishwasher final rinse temperature", "type": "temperature", "required": false, "unit": "F", "minValue": 180, "maxValue": null },
+      { "label": "Handwashing stations stocked and accessible", "type": "checklist", "required": true, "unit": null, "minValue": null, "maxValue": null },
+      { "label": "Sanitizer solution at correct concentration", "type": "checklist", "required": true, "unit": null, "minValue": null, "maxValue": null },
+      { "label": "No bare-hand contact with ready-to-eat food", "type": "checklist", "required": true, "unit": null, "minValue": null, "maxValue": null },
+      { "label": "Food contact surfaces clean and sanitized", "type": "checklist", "required": true, "unit": null, "minValue": null, "maxValue": null },
+      { "label": "Employee illness policy reviewed with staff", "type": "checklist", "required": true, "unit": null, "minValue": null, "maxValue": null },
+      { "label": "Hurricane preparedness plan on file", "type": "checklist", "required": false, "unit": null, "minValue": null, "maxValue": null },
+      { "label": "Backflow prevention device inspection current", "type": "checklist", "required": true, "unit": null, "minValue": null, "maxValue": null },
+      { "label": "Clean and sanitize all prep surfaces", "type": "cleaning", "required": true, "unit": null, "minValue": null, "maxValue": null },
+      { "label": "Clean floor drains", "type": "cleaning", "required": false, "unit": null, "minValue": null, "maxValue": null },
+      { "label": "Wipe down equipment exteriors", "type": "cleaning", "required": true, "unit": null, "minValue": null, "maxValue": null },
+      { "label": "Empty and clean trash receptacles", "type": "cleaning", "required": true, "unit": null, "minValue": null, "maxValue": null },
+      { "label": "Clean restroom if applicable", "type": "cleaning", "required": false, "unit": null, "minValue": null, "maxValue": null }
+    ]
+  }
+]
