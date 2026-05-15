@@ -6,6 +6,7 @@ import {
   persistentSingleTabManager,
 } from "firebase/firestore"
 import { getStorage } from "firebase/storage"
+import { getMessaging, isSupported } from "firebase/messaging"
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -27,3 +28,8 @@ export const db = initializeFirestore(app, {
 })
 
 export const storage = getStorage(app)
+
+// Messaging is only available in browsers that support it (not in SSR / Node)
+export const messagingPromise = isSupported().then((supported) =>
+  supported ? getMessaging(app) : null
+)
