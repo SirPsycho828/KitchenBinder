@@ -1,7 +1,7 @@
 import { onSchedule } from "firebase-functions/v2/scheduler"
 import { getFirestore, Timestamp } from "firebase-admin/firestore"
 import { getApps, initializeApp } from "firebase-admin/app"
-import { sendSMS } from "./lib/sms"
+import { sendNotification, type NotificationType } from "./lib/pushNotification"
 
 if (getApps().length === 0) initializeApp()
 
@@ -93,10 +93,11 @@ export const checkCredentialExpiry = onSchedule(
           // Look up location owner
           const locationId: string | undefined = data.locationId
           let ownerPhone: string | undefined
+          let ownerId: string | undefined
           if (locationId) {
             const locationDoc = await db.collection("locations").doc(locationId).get()
             if (locationDoc.exists) {
-              const ownerId: string | undefined = locationDoc.data()?.ownerId
+              ownerId = locationDoc.data()?.ownerId
               if (ownerId && ownerId !== holderId) {
                 const ownerDoc = await db.collection("users").doc(ownerId).get()
                 if (ownerDoc.exists) {
@@ -122,16 +123,33 @@ export const checkCredentialExpiry = onSchedule(
             }
           }
 
-          // Send SMS — if any send fails, log and skip updating lastAlertSent
+          // Send push notification (with SMS fallback)
+          const notifType: NotificationType = currentTier === "expired" ? "credential_expired" : "credential_expiring"
+
           try {
-            if (holderPhone) {
-              await sendSMS(holderPhone, holderMsg)
-            }
-            if (ownerPhone && ownerMsg) {
-              await sendSMS(ownerPhone, ownerMsg)
+            // Notify credential holder
+            await sendNotification({
+              userId: holderId,
+              title: currentTier === "expired" ? "Credential Expired" : "Credential Expiring",
+              body: holderMsg,
+              type: notifType,
+              locationId: locationId ?? "",
+              fallbackPhone: holderPhone,
+            })
+
+            // Notify location owner (if different from holder)
+            if (ownerPhone && ownerMsg && ownerId) {
+              await sendNotification({
+                userId: ownerId,
+                title: currentTier === "expired" ? "Staff Credential Expired" : "Staff Credential Expiring",
+                body: ownerMsg,
+                type: notifType,
+                locationId: locationId ?? "",
+                fallbackPhone: ownerPhone,
+              })
             }
           } catch (err) {
-            console.error(`Credential ${credId}: SMS send failed`, err)
+            console.error(`Credential ${credId}: notification send failed`, err)
             return // do NOT update lastAlertSent so it retries next day
           }
 
