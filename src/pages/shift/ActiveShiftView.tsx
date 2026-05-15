@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react"
 import { subscribeToLogEntries } from "@/services/logEntries"
 import { LogEntryItem } from "@/components/shift/LogEntryItem"
+import { CloseShiftFlow } from "@/pages/shift/CloseShiftFlow"
 import { Button } from "@/components/ui/button"
 import type { Shift, LogEntry, LogEntryType } from "@/types"
 
@@ -41,6 +42,7 @@ export function ActiveShiftView({
 }: ActiveShiftViewProps) {
   const [entries, setEntries] = useState<LogEntry[]>([])
   const [elapsed, setElapsed] = useState("")
+  const [showCloseFlow, setShowCloseFlow] = useState(false)
 
   // Subscribe to real-time log entries
   useEffect(() => {
@@ -103,7 +105,7 @@ export function ActiveShiftView({
             )}
           </div>
           {!readOnly && onCloseShift && (
-            <Button variant="outline" size="sm" onClick={onCloseShift}>
+            <Button variant="outline" size="sm" onClick={() => setShowCloseFlow(true)}>
               Close Shift
             </Button>
           )}
@@ -189,6 +191,16 @@ export function ActiveShiftView({
           )
         })}
       </div>
+
+      {showCloseFlow && (
+        <CloseShiftFlow
+          locationId={locationId}
+          shiftId={shiftId}
+          userId={userId}
+          onClosed={onCloseShift!}
+          onCancel={() => setShowCloseFlow(false)}
+        />
+      )}
     </div>
   )
 }
