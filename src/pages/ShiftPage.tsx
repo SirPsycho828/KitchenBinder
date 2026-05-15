@@ -2,11 +2,13 @@ import { useState, useEffect, useCallback } from "react"
 import { Link } from "react-router"
 import { useAuth } from "@/hooks/useAuth"
 import { getLocation } from "@/services/locations"
-import { getShift } from "@/services/shifts"
+import { getShift, getClosedShifts } from "@/services/shifts"
+import { getCredentialsForLocation, getCredentialsForUser, computeCredentialStatus } from "@/services/credentials"
+import { getUsersForLocation } from "@/services/users"
 import { NamePromptCard } from "@/components/NamePromptCard"
 import { OpenShiftFlow } from "@/pages/shift/OpenShiftFlow"
 import { ActiveShiftView } from "@/pages/shift/ActiveShiftView"
-import type { Location, Shift } from "@/types"
+import type { Location, Shift, Credential, CredentialType, User } from "@/types"
 
 const KITCHEN_TYPE_LABELS: Record<string, string> = {
   food_truck: "Food Truck",
@@ -17,6 +19,170 @@ const KITCHEN_TYPE_LABELS: Record<string, string> = {
 
 function kitchenTypeLabel(type: string): string {
   return KITCHEN_TYPE_LABELS[type] ?? type
+}
+
+function formatRelativeDate(date: Date, timezone: string): string {
+  const now = new Date()
+  const todayStr = now.toLocaleDateString("en-US", { timeZone: timezone })
+  const dateStr = date.toLocaleDateString("en-US", { timeZone: timezone })
+
+  const yesterday = new Date(now)
+  yesterday.setDate(yesterday.getDate() - 1)
+  const yesterdayStr = yesterday.toLocaleDateString("en-US", { timeZone: timezone })
+
+  if (dateStr === todayStr) return "Today"
+  if (dateStr === yesterdayStr) return "Yesterday"
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: timezone })
+}
+
+const CREDENTIAL_LABELS: Record<CredentialType, string> = {
+  food_handler: "Food Handler Card",
+  servsafe: "ServSafe Certificate",
+  business_license: "Business License",
+  health_permit: "Health Permit",
+  other: "Other",
+}
+
+function CredentialAlerts({
+  credentials,
+  userMap,
+  isOwner,
+}: {
+  credentials: Credential[]
+  userMap: Record<string, string>
+  isOwner: boolean
+}) {
+  const expired = credentials.filter(c => computeCredentialStatus(c.expiresAt.toDate()) === "expired")
+  const expiring = credentials.filter(c => computeCredentialStatus(c.expiresAt.toDate()) === "expiring_soon")
+
+  return (
+    <>
+      {expired.length > 0 && (
+        <div className="rounded-xl border border-red-200 bg-red-50 p-4">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-sm font-semibold text-red-900">
+                {expired.length} expired credential{expired.length > 1 ? "s" : ""}
+              </p>
+              <div className="mt-1.5 space-y-1">
+                {expired.slice(0, 2).map(c => (
+                  <p key={c.id} className="text-xs text-red-700">
+                    {isOwner && userMap[c.userId] ? `${userMap[c.userId]} — ` : ""}
+                    {c.type === "other" && c.customLabel ? c.customLabel : CREDENTIAL_LABELS[c.type]}
+                  </p>
+                ))}
+                {expired.length > 2 && (
+                  <p className="text-xs text-red-600 font-medium">+{expired.length - 2} more</p>
+                )}
+              </div>
+            </div>
+            <Link to="/credentials" className="text-xs font-medium text-red-700 hover:text-red-900 shrink-0">
+              View
+            </Link>
+          </div>
+        </div>
+      )}
+      {expiring.length > 0 && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-sm font-semibold text-amber-900">
+                {expiring.length} expiring credential{expiring.length > 1 ? "s" : ""}
+              </p>
+              <div className="mt-1.5 space-y-1">
+                {expiring.slice(0, 2).map(c => (
+                  <p key={c.id} className="text-xs text-amber-700">
+                    {isOwner && userMap[c.userId] ? `${userMap[c.userId]} — ` : ""}
+                    {c.type === "other" && c.customLabel ? c.customLabel : CREDENTIAL_LABELS[c.type]}
+                  </p>
+                ))}
+                {expiring.length > 2 && (
+                  <p className="text-xs text-amber-600 font-medium">+{expiring.length - 2} more</p>
+                )}
+              </div>
+            </div>
+            <Link to="/credentials" className="text-xs font-medium text-amber-700 hover:text-amber-900 shrink-0">
+              View
+            </Link>
+          </div>
+        </div>
+      )}
+    </>
+  )
+}
+
+function RecentShiftsSection({
+  shifts,
+  timezone,
+}: {
+  shifts: Shift[]
+  timezone: string
+}) {
+  if (shifts.length === 0) {
+    return (
+      <div className="rounded-xl border border-neutral-200 bg-white p-4">
+        <p className="text-sm text-neutral-500 text-center">
+          No shifts yet. Start your first shift to begin building your compliance record.
+        </p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <h2 className="text-sm font-semibold text-neutral-700">Recent Shifts</h2>
+        <Link to="/history" className="text-xs font-medium text-primary hover:underline">
+          See all history
+        </Link>
+      </div>
+      <div className="rounded-xl border border-neutral-200 bg-white overflow-hidden divide-y divide-neutral-100">
+        {shifts.map(shift => {
+          const dateLabel = formatRelativeDate(shift.closedAt?.toDate() ?? shift.openedAt.toDate(), timezone)
+          const summary = shift.summary
+          return (
+            <Link
+              key={shift.id}
+              to={`/history/${shift.id}`}
+              className="flex items-center justify-between px-4 py-3 hover:bg-neutral-50 transition-colors"
+            >
+              <div className="flex flex-col gap-0.5">
+                <span className="text-sm font-medium text-neutral-900">{shift.templateSnapshot.name}</span>
+                <span className="text-xs text-neutral-500">{dateLabel}</span>
+              </div>
+              <div className="flex items-center gap-3 text-xs text-neutral-500">
+                {summary && (
+                  <>
+                    <span>{summary.completedItems}/{summary.totalItems}</span>
+                    {summary.photoCount > 0 && (
+                      <span className="flex items-center gap-0.5">
+                        <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
+                        </svg>
+                        {summary.photoCount}
+                      </span>
+                    )}
+                    {summary.flaggedItems > 0 && (
+                      <span className="flex items-center gap-0.5 text-amber-600">
+                        <svg className="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M3 2a1 1 0 011-1h1v18H3a1 1 0 01-1-1V2zm3 0h8.586a1 1 0 01.707 1.707L12 7l3.293 3.293a1 1 0 01-.707 1.707H6V2z" />
+                        </svg>
+                        {summary.flaggedItems}
+                      </span>
+                    )}
+                  </>
+                )}
+                <svg className="h-4 w-4 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                </svg>
+              </div>
+            </Link>
+          )
+        })}
+      </div>
+    </div>
+  )
 }
 
 function getGreeting(timezone: string): string {
@@ -37,6 +203,9 @@ export function ShiftPage() {
   const [activeShift, setActiveShift] = useState<Shift | null>(null)
   const [loading, setLoading] = useState(true)
   const [showOpenShiftFlow, setShowOpenShiftFlow] = useState(false)
+  const [alertCredentials, setAlertCredentials] = useState<Credential[]>([])
+  const [userMap, setUserMap] = useState<Record<string, string>>({})
+  const [recentShifts, setRecentShifts] = useState<Shift[]>([])
 
   const loadData = useCallback(async () => {
     if (!user?.locationId) return
@@ -49,8 +218,29 @@ export function ShiftPage() {
     } else {
       setActiveShift(null)
     }
+
+    // Load dashboard data
+    const [credResult, shiftsResult] = await Promise.all([
+      user.role === "owner"
+        ? Promise.all([
+            getCredentialsForLocation(user.locationId),
+            getUsersForLocation(user.locationId),
+          ])
+        : getCredentialsForUser(user.id).then(c => [c, []] as [Credential[], User[]]),
+      getClosedShifts(user.locationId, 3),
+    ])
+
+    const [creds, users] = credResult as [Credential[], User[]]
+    const alertCreds = creds.filter(c => {
+      const status = computeCredentialStatus(c.expiresAt.toDate())
+      return status === "expired" || status === "expiring_soon"
+    })
+    setAlertCredentials(alertCreds)
+    setUserMap(Object.fromEntries(users.map(u => [u.id, u.displayName])))
+    setRecentShifts(shiftsResult.shifts)
+
     setLoading(false)
-  }, [user?.locationId])
+  }, [user?.locationId, user?.role, user?.id])
 
   useEffect(() => {
     loadData()
@@ -153,6 +343,18 @@ export function ShiftPage() {
             </svg>
           </div>
         </button>
+
+        {/* Credential Alerts */}
+        {alertCredentials.length > 0 && (
+          <CredentialAlerts
+            credentials={alertCredentials}
+            userMap={userMap}
+            isOwner={user.role === "owner"}
+          />
+        )}
+
+        {/* Recent Shifts */}
+        <RecentShiftsSection shifts={recentShifts} timezone={location.timezone} />
       </div>
     </div>
   )
