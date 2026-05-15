@@ -15,6 +15,7 @@ import { TemplateEditPage } from "@/pages/settings/TemplateEditPage"
 import { SystemTemplateBrowsePage } from "@/pages/settings/SystemTemplateBrowsePage"
 import { CredentialsPage } from "@/pages/CredentialsPage"
 import { AuditLogPage } from "@/pages/settings/AuditLogPage"
+import { AddLocationPage } from "@/pages/settings/AddLocationPage"
 
 export const router = createBrowserRouter([
   {
@@ -126,6 +127,14 @@ export const router = createBrowserRouter([
     element: (
       <ProtectedRoute requiredRole="owner">
         <AuditLogPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/settings/add-location",
+    element: (
+      <ProtectedRoute requiredRole="owner">
+        <AddLocationPage />
       </ProtectedRoute>
     ),
   },

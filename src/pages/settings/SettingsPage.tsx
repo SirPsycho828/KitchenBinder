@@ -76,6 +76,21 @@ export function SettingsPage() {
           ))}
         </div>
 
+        {isOwner && (
+          <div className="rounded-xl border border-neutral-200 bg-white overflow-hidden">
+            <Link
+              to="/settings/add-location"
+              className="w-full flex items-center justify-between px-4 py-4 hover:bg-neutral-50 active:bg-neutral-100 transition-colors"
+            >
+              <div className="flex flex-col gap-0.5">
+                <span className="text-sm font-medium text-teal-700">Add Location</span>
+                <span className="text-xs text-neutral-500">Set up an additional kitchen</span>
+              </div>
+              <span className="text-teal-400 text-lg leading-none ml-3">+</span>
+            </Link>
+          </div>
+        )}
+
         {isOwner && activeLocation?.id && (
           <div className="rounded-xl border border-neutral-200 bg-white overflow-hidden">
             <button
