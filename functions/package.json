@@ -6,6 +6,7 @@
   },
   "scripts": {
     "build": "tsc",
+    "seed": "tsc && node lib/seed.js",
     "serve": "npm run build && firebase emulators:start --only functions",
     "deploy": "firebase deploy --only functions"
   },
