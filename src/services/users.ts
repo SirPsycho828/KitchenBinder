@@ -46,3 +46,9 @@ export async function getStaffForLocation(locationId: string) {
   const snap = await getDocs(q)
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as User)
 }
+
+export async function getUsersForLocation(locationId: string) {
+  const q = query(collection(db, "users"), where("locationId", "==", locationId))
+  const snap = await getDocs(q)
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as User)
+}
