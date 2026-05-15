@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { getPhotoUrl } from "@/lib/photo"
+import { getPhotoBlob } from "@/lib/photoQueue"
 
 interface PhotoThumbnailProps {
   locationId: string
@@ -19,20 +20,37 @@ export function PhotoThumbnail({
 
   useEffect(() => {
     let cancelled = false
+    let objectUrl: string | null = null
     setLoading(true)
     setUrl(null)
-    getPhotoUrl(locationId, shiftId, photoId)
-      .then((u) => {
+
+    async function loadPhoto() {
+      // First try IndexedDB (photo might be queued for sync)
+      const blob = await getPhotoBlob(photoId)
+      if (!cancelled && blob) {
+        objectUrl = URL.createObjectURL(blob)
+        setUrl(objectUrl)
+        setLoading(false)
+        return
+      }
+
+      // Fall back to Cloud Storage
+      try {
+        const cloudUrl = await getPhotoUrl(locationId, shiftId, photoId)
         if (!cancelled) {
-          setUrl(u)
+          setUrl(cloudUrl)
           setLoading(false)
         }
-      })
-      .catch(() => {
+      } catch {
         if (!cancelled) setLoading(false)
-      })
+      }
+    }
+
+    loadPhoto()
+
     return () => {
       cancelled = true
+      if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
   }, [locationId, shiftId, photoId])
 

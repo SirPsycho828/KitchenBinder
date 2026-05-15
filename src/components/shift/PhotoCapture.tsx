@@ -1,5 +1,6 @@
 import { useRef, useState } from "react"
-import { compressImage, uploadShiftPhoto } from "@/lib/photo"
+import { compressImage } from "@/lib/photo"
+import { enqueuePhoto, getQueueSize, syncPendingPhotos } from "@/lib/photoQueue"
 import { addPhotoToEntry } from "@/services/logEntries"
 import { updateShiftPhotoCount } from "@/services/shifts"
 import { toast } from "sonner"
@@ -36,15 +37,40 @@ export function PhotoCapture({
     setMenuOpen(false)
     setUploading(true)
     try {
+      // Check queue size limit (50MB)
+      const queueSize = await getQueueSize()
+      if (queueSize > 50 * 1024 * 1024) {
+        toast.error("Photo storage is full. Connect to sync.")
+        return
+      }
+
       const photoId = crypto.randomUUID()
       const blob = await compressImage(file)
-      await uploadShiftPhoto(locationId, shiftId, photoId, blob)
+
+      // Queue in IndexedDB instead of direct upload
+      await enqueuePhoto({
+        photoId,
+        blob,
+        storagePath: `locations/${locationId}/shifts/${shiftId}/photos/${photoId}.jpg`,
+        createdAt: Date.now(),
+        locationId,
+        shiftId,
+        entryId,
+      })
+
+      // Update Firestore immediately (Firestore handles offline writes)
       await addPhotoToEntry(locationId, shiftId, entryId, photoId, photoIds)
       await updateShiftPhotoCount(locationId, shiftId, 1)
+
+      // Trigger sync if online
+      if (navigator.onLine) {
+        syncPendingPhotos()
+      }
+
       onPhotoAdded()
     } catch (err) {
-      console.error("Photo upload failed:", err)
-      toast.error("Failed to upload photo")
+      console.error("Photo capture failed:", err)
+      toast.error("Failed to save photo")
     } finally {
       setUploading(false)
       // Reset file inputs so the same file can be selected again if needed
