@@ -6,7 +6,8 @@ export interface User {
   phone: string
   displayName: string
   role: "owner" | "staff"
-  locationId: string | null
+  locationIds: string[]
+  activeLocationId: string | null
   createdAt: Timestamp
   lastActiveAt: Timestamp
 }
@@ -23,6 +24,7 @@ export interface Location {
   cityCode: CityCode
   address: string
   timezone: string
+  expectedShiftTime: string | null
   activeShiftId: string | null
   createdAt: Timestamp
 }
@@ -149,5 +151,28 @@ export interface Override {
   reasonDetail: string
   daysExpired: number
   shiftId: string
+  createdAt: Timestamp
+}
+
+// --- FCM Tokens ---
+export interface FcmToken {
+  id: string
+  userId: string
+  token: string
+  createdAt: Timestamp
+  updatedAt: Timestamp
+}
+
+// --- Notification Log ---
+export type NotificationChannel = "push" | "sms"
+export type NotificationType = "credential_expiring" | "credential_expired" | "shift_not_opened" | "shift_closed_summary"
+
+export interface NotificationLogEntry {
+  id: string
+  userId: string
+  type: NotificationType
+  channel: NotificationChannel
+  success: boolean
+  locationId: string
   createdAt: Timestamp
 }
