@@ -1,0 +1,41 @@
+import {
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+  serverTimestamp,
+  query,
+  collection,
+  where,
+  getDocs,
+} from "firebase/firestore"
+import { db } from "@/lib/firebase"
+import type { User } from "@/types"
+
+export async function getUser(uid: string) {
+  const snap = await getDoc(doc(db, "users", uid))
+  return snap.exists() ? ({ id: snap.id, ...snap.data() } as User) : null
+}
+
+export async function createUser(
+  uid: string,
+  data: { phone: string; displayName: string; role: "owner" | "staff"; locationId: string | null }
+) {
+  await setDoc(doc(db, "users", uid), {
+    ...data,
+    createdAt: serverTimestamp(),
+    lastActiveAt: serverTimestamp(),
+  })
+}
+
+export async function updateLastActive(uid: string) {
+  await updateDoc(doc(db, "users", uid), {
+    lastActiveAt: serverTimestamp(),
+  })
+}
+
+export async function getStaffForLocation(locationId: string) {
+  const q = query(collection(db, "users"), where("locationId", "==", locationId))
+  const snap = await getDocs(q)
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as User)
+}
