@@ -8,6 +8,7 @@ import {
 import { getUsersForLocation } from "@/services/users"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
+import { CredentialFormDialog } from "@/components/CredentialFormDialog"
 import type { Credential, CredentialType, User } from "@/types"
 
 const CREDENTIAL_LABELS: Record<CredentialType, string> = {
@@ -42,12 +43,10 @@ function StatusBadge({ status }: { status: ReturnType<typeof computeCredentialSt
 
 function CredentialRow({
   cred,
-  onToggle,
-  expanded,
+  onEdit,
 }: {
   cred: Credential
-  onToggle: () => void
-  expanded: boolean
+  onEdit: (cred: Credential) => void
 }) {
   const status = computeCredentialStatus(cred.expiresAt.toDate())
   const label =
@@ -58,15 +57,12 @@ function CredentialRow({
   return (
     <button
       type="button"
-      onClick={onToggle}
+      onClick={() => onEdit(cred)}
       className="w-full flex items-center gap-3 p-4 text-left hover:bg-neutral-50 transition-colors"
     >
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium text-neutral-900 truncate">{label}</p>
         <p className="text-xs text-neutral-500 mt-0.5">{formatExpiry(cred.expiresAt)}</p>
-        {expanded && (
-          <p className="text-xs text-neutral-400 mt-1">Tap to manage (coming soon)</p>
-        )}
       </div>
       <StatusBadge status={status} />
       <svg
@@ -79,12 +75,9 @@ function CredentialRow({
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
-        className={cn(
-          "text-neutral-400 shrink-0 transition-transform",
-          expanded && "rotate-180"
-        )}
+        className="text-neutral-400 shrink-0"
       >
-        <path d="M6 9l6 6 6-6" />
+        <path d="M9 18l6-6-6-6" />
       </svg>
     </button>
   )
@@ -94,24 +87,11 @@ interface PersonSectionProps {
   person: User
   credentials: Credential[]
   isOwner: boolean
-  onAddCredential: (userId: string, name: string) => void
+  onAddCredential: (userId: string) => void
+  onEditCredential: (cred: Credential) => void
 }
 
-function PersonSection({ person, credentials, isOwner, onAddCredential }: PersonSectionProps) {
-  const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set())
-
-  function toggleExpand(id: string) {
-    setExpandedIds((prev) => {
-      const next = new Set(prev)
-      if (next.has(id)) {
-        next.delete(id)
-      } else {
-        next.add(id)
-      }
-      return next
-    })
-  }
-
+function PersonSection({ person, credentials, isOwner, onAddCredential, onEditCredential }: PersonSectionProps) {
   // Sort: expired → expiring_soon → valid
   const STATUS_ORDER: Record<string, number> = { expired: 0, expiring_soon: 1, valid: 2 }
   const sorted = [...credentials].sort((a, b) => {
@@ -129,10 +109,10 @@ function PersonSection({ person, credentials, isOwner, onAddCredential }: Person
         {isOwner && (
           <button
             type="button"
-            onClick={() => onAddCredential(person.id, person.displayName || "Unnamed")}
+            onClick={() => onAddCredential(person.id)}
             className="text-xs text-teal-600 hover:text-teal-700 font-medium transition-colors"
           >
-            + Add credential for {person.displayName || "Unnamed"}
+            + Add credential
           </button>
         )}
       </div>
@@ -144,8 +124,7 @@ function PersonSection({ person, credentials, isOwner, onAddCredential }: Person
             <CredentialRow
               key={cred.id}
               cred={cred}
-              expanded={expandedIds.has(cred.id)}
-              onToggle={() => toggleExpand(cred.id)}
+              onEdit={onEditCredential}
             />
           ))
         )}
@@ -165,6 +144,11 @@ function OwnerCredentialsView({
   const [credentials, setCredentials] = useState<Credential[]>([])
   const [loading, setLoading] = useState(true)
 
+  // Dialog state
+  const [dialogOpen, setDialogOpen] = useState(false)
+  const [dialogTargetUserId, setDialogTargetUserId] = useState("")
+  const [dialogCredential, setDialogCredential] = useState<Credential | undefined>(undefined)
+
   const loadData = useCallback(async () => {
     const [userList, credList] = await Promise.all([
       getUsersForLocation(locationId),
@@ -179,8 +163,16 @@ function OwnerCredentialsView({
     loadData().finally(() => setLoading(false))
   }, [loadData])
 
-  function handleAddCredential(_userId: string, _name: string) {
-    // Credential form dialog — Task 3
+  function handleAddCredential(userId: string) {
+    setDialogTargetUserId(userId)
+    setDialogCredential(undefined)
+    setDialogOpen(true)
+  }
+
+  function handleEditCredential(cred: Credential) {
+    setDialogTargetUserId(cred.userId)
+    setDialogCredential(cred)
+    setDialogOpen(true)
   }
 
   if (loading) {
@@ -230,49 +222,60 @@ function OwnerCredentialsView({
   })
 
   return (
-    <div className="space-y-4">
-      {sortedUsers.map((person) => (
-        <PersonSection
-          key={person.id}
-          person={person}
-          credentials={credsByUser.get(person.id) ?? []}
-          isOwner={true}
-          onAddCredential={handleAddCredential}
-        />
-      ))}
-    </div>
+    <>
+      <div className="space-y-4">
+        {sortedUsers.map((person) => (
+          <PersonSection
+            key={person.id}
+            person={person}
+            credentials={credsByUser.get(person.id) ?? []}
+            isOwner={true}
+            onAddCredential={handleAddCredential}
+            onEditCredential={handleEditCredential}
+          />
+        ))}
+      </div>
+
+      <CredentialFormDialog
+        open={dialogOpen}
+        onClose={() => setDialogOpen(false)}
+        onSaved={() => { loadData() }}
+        locationId={locationId}
+        targetUserId={dialogTargetUserId}
+        existingCredential={dialogCredential}
+      />
+    </>
   )
 }
 
 // ---- Staff view ----
 
-function StaffCredentialsView({ userId }: { userId: string }) {
+function StaffCredentialsView({ userId, locationId }: { userId: string; locationId: string }) {
   const [credentials, setCredentials] = useState<Credential[]>([])
   const [loading, setLoading] = useState(true)
-  const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set())
+
+  // Dialog state
+  const [dialogOpen, setDialogOpen] = useState(false)
+  const [dialogCredential, setDialogCredential] = useState<Credential | undefined>(undefined)
+
+  const loadCredentials = useCallback(async () => {
+    const creds = await getCredentialsForUser(userId)
+    setCredentials(creds)
+  }, [userId])
 
   useEffect(() => {
     setLoading(true)
-    getCredentialsForUser(userId).then((creds) => {
-      setCredentials(creds)
-      setLoading(false)
-    })
-  }, [userId])
-
-  function toggleExpand(id: string) {
-    setExpandedIds((prev) => {
-      const next = new Set(prev)
-      if (next.has(id)) {
-        next.delete(id)
-      } else {
-        next.add(id)
-      }
-      return next
-    })
-  }
+    loadCredentials().finally(() => setLoading(false))
+  }, [loadCredentials])
 
   function handleAddCredential() {
-    // Credential form dialog — Task 3
+    setDialogCredential(undefined)
+    setDialogOpen(true)
+  }
+
+  function handleEditCredential(cred: Credential) {
+    setDialogCredential(cred)
+    setDialogOpen(true)
   }
 
   if (loading) {
@@ -291,30 +294,40 @@ function StaffCredentialsView({ userId }: { userId: string }) {
   })
 
   return (
-    <div className="space-y-4">
-      <button
-        type="button"
-        onClick={handleAddCredential}
-        className="w-full rounded-xl border border-dashed border-neutral-300 py-3 text-sm font-medium text-teal-600 hover:border-teal-400 hover:bg-teal-50/50 transition-colors"
-      >
-        + Add Credential
-      </button>
+    <>
+      <div className="space-y-4">
+        <button
+          type="button"
+          onClick={handleAddCredential}
+          className="w-full rounded-xl border border-dashed border-neutral-300 py-3 text-sm font-medium text-teal-600 hover:border-teal-400 hover:bg-teal-50/50 transition-colors"
+        >
+          + Add Credential
+        </button>
 
-      <div className="rounded-xl border border-neutral-200 bg-white overflow-hidden divide-y divide-neutral-200">
-        {sorted.length === 0 ? (
-          <p className="text-sm text-neutral-400 text-center py-4">No credentials yet</p>
-        ) : (
-          sorted.map((cred) => (
-            <CredentialRow
-              key={cred.id}
-              cred={cred}
-              expanded={expandedIds.has(cred.id)}
-              onToggle={() => toggleExpand(cred.id)}
-            />
-          ))
-        )}
+        <div className="rounded-xl border border-neutral-200 bg-white overflow-hidden divide-y divide-neutral-200">
+          {sorted.length === 0 ? (
+            <p className="text-sm text-neutral-400 text-center py-4">No credentials yet</p>
+          ) : (
+            sorted.map((cred) => (
+              <CredentialRow
+                key={cred.id}
+                cred={cred}
+                onEdit={handleEditCredential}
+              />
+            ))
+          )}
+        </div>
       </div>
-    </div>
+
+      <CredentialFormDialog
+        open={dialogOpen}
+        onClose={() => setDialogOpen(false)}
+        onSaved={() => { loadCredentials() }}
+        locationId={locationId}
+        targetUserId={userId}
+        existingCredential={dialogCredential}
+      />
+    </>
   )
 }
 
@@ -335,7 +348,7 @@ export function CredentialsPage() {
         {isOwner && user.locationId ? (
           <OwnerCredentialsView locationId={user.locationId} />
         ) : (
-          <StaffCredentialsView userId={user.id} />
+          <StaffCredentialsView userId={user.id} locationId={user.locationId ?? ""} />
         )}
       </div>
     </div>
