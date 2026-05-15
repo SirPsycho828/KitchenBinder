@@ -135,7 +135,8 @@ export const generatePDF = onCall(
         }
       })
 
-      const locationName = userData.locationName || "Kitchen"
+      const locationDoc = await db.collection("locations").doc(locationId).get()
+      const locationName = locationDoc.data()?.name || "Kitchen"
       const builder = await PdfBuilder.create(locationName)
 
       builder.addShiftDetail(
