@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from "react-router"
 import { ProtectedRoute } from "./ProtectedRoute"
 import { LoginPage } from "@/pages/LoginPage"
+import { OnboardingPage } from "@/pages/onboarding/OnboardingPage"
 import { NotFoundPage } from "@/pages/NotFoundPage"
 
 // Placeholder pages - will be implemented in later phases
@@ -55,7 +56,7 @@ export const router = createBrowserRouter([
   },
   {
     path: "/onboarding",
-    element: <PlaceholderPage name="Onboarding" />,
+    element: <OnboardingPage />,
   },
   {
     path: "*",
