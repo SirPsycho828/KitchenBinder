@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react"
 import { useParams, useNavigate } from "react-router"
+import { toast } from "sonner"
 import { useAuth } from "@/hooks/useAuth"
 import { getShift, deleteShift } from "@/services/shifts"
 import { getLogEntries } from "@/services/logEntries"
 import { LogEntryItem } from "@/components/shift/LogEntryItem"
+import { requestSingleShiftPDF } from "@/lib/exportPDF"
 import { cn } from "@/lib/utils"
 import type { Shift, LogEntry, LogEntryType } from "@/types"
 
@@ -38,6 +40,9 @@ export function ShiftDetailPage() {
   const [deleting, setDeleting] = useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [exportState, setExportState] = useState<"idle" | "loading" | "success" | "error">("idle")
+  const [exportUrl, setExportUrl] = useState<string | null>(null)
+  const [exportError, setExportError] = useState<string | null>(null)
 
   const locationId = user?.locationId
   const isOwner = user?.role === "owner"
@@ -68,6 +73,22 @@ export function ShiftDetailPage() {
 
     load()
   }, [locationId, shiftId])
+
+  async function handleExportPDF() {
+    if (!locationId || !shiftId || exportState === "loading") return
+    setExportState("loading")
+    setExportUrl(null)
+    setExportError(null)
+    try {
+      const { url } = await requestSingleShiftPDF(locationId, shiftId)
+      setExportUrl(url)
+      setExportState("success")
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Something went wrong"
+      setExportError(message)
+      setExportState("error")
+    }
+  }
 
   async function handleDelete() {
     if (!locationId || !shiftId || deleting) return
@@ -225,6 +246,69 @@ export function ShiftDetailPage() {
           </span>
           <span className="text-xs text-neutral-400">photos</span>
         </div>
+      </div>
+
+      {/* Export PDF */}
+      <div className="px-4 py-3 border-b border-neutral-100">
+        {exportState === "idle" && (
+          <button
+            type="button"
+            onClick={handleExportPDF}
+            className="w-full rounded-lg border border-neutral-200 px-4 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50 transition-colors"
+          >
+            Export PDF
+          </button>
+        )}
+
+        {exportState === "loading" && (
+          <div className="flex items-center justify-center gap-2 py-2">
+            <span className="animate-spin h-4 w-4 border-2 border-primary border-t-transparent rounded-full" />
+            <span className="text-sm text-neutral-600">Building your report…</span>
+          </div>
+        )}
+
+        {exportState === "success" && exportUrl && (
+          <div className="flex flex-col gap-2">
+            <p className="text-sm font-medium text-green-700 text-center">Your report is ready</p>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => window.open(exportUrl, "_blank")}
+                className="flex-1 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white hover:opacity-90 transition-opacity"
+              >
+                Download
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard.writeText(exportUrl)
+                  toast.success("Link copied. Valid for 1 hour.")
+                }}
+                className="flex-1 rounded-lg border border-neutral-200 px-4 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50 transition-colors"
+              >
+                Copy Link
+              </button>
+            </div>
+          </div>
+        )}
+
+        {exportState === "error" && (
+          <div className="flex flex-col gap-2">
+            <p className="text-xs text-red-600 text-center">
+              {exportError ?? "Something went wrong."}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setExportState("idle")
+                setExportError(null)
+              }}
+              className="w-full rounded-lg border border-neutral-200 px-4 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50 transition-colors"
+            >
+              Try Again
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Sections */}

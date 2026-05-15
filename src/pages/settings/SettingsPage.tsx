@@ -1,6 +1,8 @@
+import { useState } from "react"
 import { Link } from "react-router"
 import { useAuth } from "@/hooks/useAuth"
 import { Button } from "@/components/ui/button"
+import { ExportBinderDialog } from "@/components/ExportBinderDialog"
 
 interface NavItem {
   label: string
@@ -41,8 +43,10 @@ const staffLinks: NavItem[] = [
 
 export function SettingsPage() {
   const { user, signOut } = useAuth()
+  const [exportBinderOpen, setExportBinderOpen] = useState(false)
 
   const links = user?.role === "owner" ? ownerLinks : staffLinks
+  const isOwner = user?.role === "owner"
 
   return (
     <div className="flex-1 overflow-y-auto">
@@ -65,6 +69,22 @@ export function SettingsPage() {
           ))}
         </div>
 
+        {isOwner && user.locationId && (
+          <div className="rounded-xl border border-neutral-200 bg-white overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setExportBinderOpen(true)}
+              className="w-full flex items-center justify-between px-4 py-4 hover:bg-neutral-50 active:bg-neutral-100 transition-colors text-left"
+            >
+              <div className="flex flex-col gap-0.5">
+                <span className="text-sm font-medium text-neutral-900">Export Binder</span>
+                <span className="text-xs text-neutral-500">Generate a compliance PDF for inspectors</span>
+              </div>
+              <span className="text-neutral-400 text-lg leading-none ml-3">›</span>
+            </button>
+          </div>
+        )}
+
         <div className="pt-4">
           <Button
             variant="destructive"
@@ -75,6 +95,14 @@ export function SettingsPage() {
           </Button>
         </div>
       </div>
+
+      {isOwner && user?.locationId && (
+        <ExportBinderDialog
+          open={exportBinderOpen}
+          onClose={() => setExportBinderOpen(false)}
+          locationId={user.locationId}
+        />
+      )}
     </div>
   )
 }
