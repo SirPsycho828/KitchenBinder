@@ -27,3 +27,7 @@ dist-ssr
 .env
 .env.local
 .env.*.local
+
+# Cloud Functions build output and dependencies
+functions/lib/
+functions/node_modules/
