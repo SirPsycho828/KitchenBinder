@@ -62,7 +62,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               phone,
               displayName: invite.displayName,
               role: "staff",
-              locationId: invite.locationId,
+              locationIds: [invite.locationId],
+              activeLocationId: invite.locationId,
             })
             await claimInvite(invite.id)
           }

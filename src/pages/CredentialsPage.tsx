@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react"
 import { useAuth } from "@/hooks/useAuth"
+import { useLocation } from "@/hooks/useLocation"
 import {
   getCredentialsForLocation,
   getCredentialsForUser,
@@ -335,6 +336,7 @@ function StaffCredentialsView({ userId, locationId }: { userId: string; location
 
 export function CredentialsPage() {
   const { user } = useAuth()
+  const { activeLocation } = useLocation()
 
   if (!user) return null
 
@@ -345,10 +347,10 @@ export function CredentialsPage() {
       <div className="max-w-lg mx-auto p-4 space-y-4">
         <h1 className="text-xl font-semibold text-neutral-900">Credentials</h1>
 
-        {isOwner && user.locationId ? (
-          <OwnerCredentialsView locationId={user.locationId} />
+        {isOwner && activeLocation?.id ? (
+          <OwnerCredentialsView locationId={activeLocation.id} />
         ) : (
-          <StaffCredentialsView userId={user.id} locationId={user.locationId ?? ""} />
+          <StaffCredentialsView userId={user.id} locationId={activeLocation?.id ?? ""} />
         )}
       </div>
     </div>

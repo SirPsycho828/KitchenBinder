@@ -2,7 +2,8 @@ import { useState, useEffect } from "react"
 import { useNavigate } from "react-router"
 import { toast } from "sonner"
 import { useAuth } from "@/hooks/useAuth"
-import { getLocation, updateLocation } from "@/services/locations"
+import { useLocation } from "@/hooks/useLocation"
+import { updateLocation } from "@/services/locations"
 import { Input } from "@/components/ui/input"
 import type { Location, KitchenType, CityCode } from "@/types"
 
@@ -42,6 +43,7 @@ interface FieldErrors {
 export function LocationSettingsPage() {
   const navigate = useNavigate()
   const { user } = useAuth()
+  const { activeLocation, loading: locationLoading } = useLocation()
 
   const [location, setLocation] = useState<Location | null>(null)
   const [loading, setLoading] = useState(true)
@@ -52,19 +54,14 @@ export function LocationSettingsPage() {
   const [errors, setErrors] = useState<FieldErrors>({})
 
   useEffect(() => {
-    if (!user?.locationId) {
-      setLoading(false)
-      return
+    if (locationLoading) return
+    if (activeLocation) {
+      setLocation(activeLocation)
+      setName(activeLocation.name)
+      setAddress(activeLocation.address ?? "")
     }
-    getLocation(user.locationId).then((loc) => {
-      if (loc) {
-        setLocation(loc)
-        setName(loc.name)
-        setAddress(loc.address ?? "")
-      }
-      setLoading(false)
-    })
-  }, [user?.locationId])
+    setLoading(false)
+  }, [activeLocation, locationLoading])
 
   // ── Save helpers ────────────────────────────────────────────────────────────
 

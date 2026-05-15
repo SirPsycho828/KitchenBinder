@@ -15,7 +15,7 @@ service cloud.firestore {
 
     // Helper: is the user linked to this location?
     function isLinkedToLocation(locationId) {
-      return isAuth() && getUserData().locationId == locationId;
+      return isAuth() && locationId in getUserData().locationIds;
     }
 
     // Helper: is the user an owner?
@@ -32,10 +32,11 @@ service cloud.firestore {
     match /users/{userId} {
       allow read: if isAuth() && (
         request.auth.uid == userId ||
-        (isOwner() && resource.data.locationId == getUserData().locationId)
+        (isOwner() && resource.data.locationIds.hasAny(getUserData().locationIds))
       );
       allow create: if isAuth() && request.auth.uid == userId;
-      allow update: if isAuth() && request.auth.uid == userId;
+      allow update: if isAuth() && request.auth.uid == userId
+        && request.resource.data.locationIds.size() <= 20;
     }
 
     // --- Locations ---
@@ -94,7 +95,24 @@ service cloud.firestore {
     match /overrides/{overrideId} {
       allow read: if isAuth() && isLinkedToLocation(resource.data.locationId);
       allow create: if isOwner();
-      // No update or delete allowed
+    }
+
+    // --- FCM Tokens ---
+    match /fcmTokens/{tokenId} {
+      allow create, update: if isAuth() && request.resource.data.userId == request.auth.uid;
+      allow read, delete: if isAuth() && resource.data.userId == request.auth.uid;
+    }
+
+    // --- Shift Alerts (dedup for shift-not-opened) ---
+    match /shiftAlerts/{alertId} {
+      allow read: if false;
+      // Only Cloud Functions write these
+    }
+
+    // --- Notification Log ---
+    match /notificationLog/{logId} {
+      allow read: if false;
+      // Only Cloud Functions write these
     }
   }
 }

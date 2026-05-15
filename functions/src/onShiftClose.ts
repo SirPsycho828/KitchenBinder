@@ -1,9 +1,9 @@
 import { onDocumentUpdated } from "firebase-functions/v2/firestore"
 import { getFirestore } from "firebase-admin/firestore"
-import { initializeApp } from "firebase-admin/app"
+import { getApps, initializeApp } from "firebase-admin/app"
+import { sendNotification } from "./lib/pushNotification"
 
-// Initialize Firebase Admin (safe to call multiple times)
-initializeApp()
+if (getApps().length === 0) initializeApp()
 
 const db = getFirestore()
 
@@ -51,5 +51,21 @@ export const onShiftClose = onDocumentUpdated(
       .update({
         summary: { totalItems, completedItems, flaggedItems, photoCount },
       })
+
+    // Notify location owner
+    const locationDoc = await db.collection("locations").doc(locationId).get()
+    const ownerId = locationDoc.data()?.ownerId as string | undefined
+    if (ownerId) {
+      const templateName = after.templateSnapshot?.name ?? "Shift"
+      const completionPct = totalItems > 0 ? Math.round((completedItems / totalItems) * 100) : 0
+
+      await sendNotification({
+        userId: ownerId,
+        title: "Shift Closed",
+        body: `${templateName} at ${locationDoc.data()?.name || "your kitchen"}: ${completionPct}% complete, ${flaggedItems} flagged, ${photoCount} photos`,
+        type: "shift_closed_summary",
+        locationId,
+      })
+    }
   }
 )

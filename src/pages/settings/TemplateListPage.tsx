@@ -3,6 +3,7 @@ import { useNavigate } from "react-router"
 import { collection, query, where, getDocs } from "firebase/firestore"
 import { db } from "@/lib/firebase"
 import { useAuth } from "@/hooks/useAuth"
+import { useLocation } from "@/hooks/useLocation"
 import { getTemplatesForLocation } from "@/services/templates"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -18,6 +19,7 @@ async function getAllTemplatesForLocation(locationId: string) {
 export function TemplateListPage() {
   const navigate = useNavigate()
   const { user } = useAuth()
+  const { activeLocation } = useLocation()
 
   const [activeTemplates, setActiveTemplates] = useState<Template[]>([])
   const [inactiveTemplates, setInactiveTemplates] = useState<Template[]>([])
@@ -25,17 +27,17 @@ export function TemplateListPage() {
   const [showInactive, setShowInactive] = useState(false)
 
   const loadData = useCallback(async () => {
-    if (!user?.locationId) return
+    if (!activeLocation?.id) return
     if (showInactive) {
-      const all = await getAllTemplatesForLocation(user.locationId)
+      const all = await getAllTemplatesForLocation(activeLocation.id)
       setActiveTemplates(all.filter((t) => t.isActive))
       setInactiveTemplates(all.filter((t) => !t.isActive))
     } else {
-      const active = await getTemplatesForLocation(user.locationId)
+      const active = await getTemplatesForLocation(activeLocation.id)
       setActiveTemplates(active)
       setInactiveTemplates([])
     }
-  }, [user?.locationId, showInactive])
+  }, [activeLocation?.id, showInactive])
 
   useEffect(() => {
     setLoading(true)

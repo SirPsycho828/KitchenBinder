@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router"
 import { useAuth } from "@/hooks/useAuth"
+import { useLocation } from "@/hooks/useLocation"
 import { getOverridesForLocation } from "@/services/overrides"
 import { getCredentialsForLocation } from "@/services/credentials"
 import { getUsersForLocation } from "@/services/users"
@@ -37,6 +38,7 @@ function formatDateTime(ts: { toDate(): Date } | null | undefined): string {
 export function AuditLogPage() {
   const navigate = useNavigate()
   const { user } = useAuth()
+  const { activeLocation } = useLocation()
 
   const [overrides, setOverrides] = useState<Override[]>([])
   const [userMap, setUserMap] = useState<Record<string, string>>({})
@@ -44,12 +46,12 @@ export function AuditLogPage() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    if (!user?.locationId) {
+    if (!activeLocation?.id) {
       setLoading(false)
       return
     }
 
-    const locationId = user.locationId
+    const locationId = activeLocation.id
 
     Promise.all([
       getOverridesForLocation(locationId),
@@ -72,7 +74,7 @@ export function AuditLogPage() {
 
       setLoading(false)
     })
-  }, [user?.locationId])
+  }, [activeLocation?.id])
 
   if (loading) {
     return (

@@ -2,7 +2,7 @@ import { useState, useEffect } from "react"
 import { useNavigate } from "react-router"
 import { toast } from "sonner"
 import { useAuth } from "@/hooks/useAuth"
-import { getLocation } from "@/services/locations"
+import { useLocation } from "@/hooks/useLocation"
 import {
   getSystemTemplatesForOnboarding,
   createTemplate,
@@ -14,6 +14,7 @@ import type { Template } from "@/types"
 export function SystemTemplateBrowsePage() {
   const navigate = useNavigate()
   const { user } = useAuth()
+  const { activeLocation, loading: locationLoading } = useLocation()
 
   const [templates, setTemplates] = useState<Template[]>([])
   const [loading, setLoading] = useState(true)
@@ -21,35 +22,31 @@ export function SystemTemplateBrowsePage() {
   const [copyingId, setCopyingId] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!user?.locationId) {
+    if (locationLoading) return
+    if (!activeLocation?.id) {
       setLoading(false)
       return
     }
 
     async function load() {
-      const loc = await getLocation(user!.locationId!)
-      if (!loc) {
-        setLoading(false)
-        return
-      }
       const systemTemplates = await getSystemTemplatesForOnboarding(
-        loc.type,
-        loc.cityCode
+        activeLocation!.type,
+        activeLocation!.cityCode
       )
       setTemplates(systemTemplates)
       setLoading(false)
     }
 
     load()
-  }, [user?.locationId])
+  }, [activeLocation, locationLoading])
 
   async function handleUseTemplate(template: Template) {
-    if (!user?.locationId) return
+    if (!activeLocation?.id) return
 
     setCopyingId(template.id)
     try {
       const newId = await createTemplate({
-        locationId: user.locationId,
+        locationId: activeLocation.id,
         name: template.name,
         items: template.items,
       })

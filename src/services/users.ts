@@ -8,6 +8,7 @@ import {
   collection,
   where,
   getDocs,
+  arrayUnion,
 } from "firebase/firestore"
 import { db } from "@/lib/firebase"
 import type { User } from "@/types"
@@ -19,7 +20,13 @@ export async function getUser(uid: string) {
 
 export async function createUser(
   uid: string,
-  data: { phone: string; displayName: string; role: "owner" | "staff"; locationId: string | null }
+  data: {
+    phone: string
+    displayName: string
+    role: "owner" | "staff"
+    locationIds: string[]
+    activeLocationId: string | null
+  }
 ) {
   await setDoc(doc(db, "users", uid), {
     ...data,
@@ -36,19 +43,27 @@ export async function updateLastActive(uid: string) {
 
 export async function updateUser(
   uid: string,
-  data: Partial<Pick<User, "displayName" | "locationId">>
+  data: Partial<Pick<User, "displayName" | "activeLocationId">>
 ) {
   await updateDoc(doc(db, "users", uid), data)
 }
 
+export async function addLocationToUser(uid: string, locationId: string) {
+  await updateDoc(doc(db, "users", uid), {
+    locationIds: arrayUnion(locationId),
+    activeLocationId: locationId,
+  })
+}
+
 export async function getStaffForLocation(locationId: string) {
-  const q = query(collection(db, "users"), where("locationId", "==", locationId))
+  const q = query(
+    collection(db, "users"),
+    where("locationIds", "array-contains", locationId)
+  )
   const snap = await getDocs(q)
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as User)
 }
 
 export async function getUsersForLocation(locationId: string) {
-  const q = query(collection(db, "users"), where("locationId", "==", locationId))
-  const snap = await getDocs(q)
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as User)
+  return getStaffForLocation(locationId)
 }

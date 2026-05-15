@@ -2,6 +2,11 @@ import { useState, useEffect } from "react"
 import { toast } from "sonner"
 import { getLogEntries } from "@/services/logEntries"
 import { closeShift } from "@/services/shifts"
+import {
+  shouldShowNotificationPrompt,
+  requestNotificationPermission,
+  dismissNotificationPrompt,
+} from "@/lib/notifications"
 import { Button } from "@/components/ui/button"
 import type { LogEntry, ShiftSummary } from "@/types"
 
@@ -54,6 +59,22 @@ export function CloseShiftFlow({
     try {
       await closeShift(locationId, shiftId, userId, summary)
       toast.success("Shift closed")
+
+      // Prompt for push notifications after first shift close
+      if (shouldShowNotificationPrompt()) {
+        toast("Get alerts for expiring credentials and shift updates?", {
+          action: {
+            label: "Enable",
+            onClick: () => requestNotificationPermission(userId),
+          },
+          cancel: {
+            label: "Not now",
+            onClick: dismissNotificationPrompt,
+          },
+          duration: 10000,
+        })
+      }
+
       onClosed()
     } catch {
       toast.error("Failed to close shift")

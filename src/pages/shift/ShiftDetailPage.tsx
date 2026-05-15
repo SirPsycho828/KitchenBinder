@@ -2,6 +2,7 @@ import { useState, useEffect } from "react"
 import { useParams, useNavigate } from "react-router"
 import { toast } from "sonner"
 import { useAuth } from "@/hooks/useAuth"
+import { useLocation } from "@/hooks/useLocation"
 import { getShift, deleteShift } from "@/services/shifts"
 import { getLogEntries } from "@/services/logEntries"
 import { LogEntryItem } from "@/components/shift/LogEntryItem"
@@ -33,6 +34,7 @@ export function ShiftDetailPage() {
   const { shiftId } = useParams<{ shiftId: string }>()
   const navigate = useNavigate()
   const { user } = useAuth()
+  const { activeLocation } = useLocation()
 
   const [shift, setShift] = useState<Shift | null>(null)
   const [entries, setEntries] = useState<LogEntry[]>([])
@@ -44,7 +46,7 @@ export function ShiftDetailPage() {
   const [exportUrl, setExportUrl] = useState<string | null>(null)
   const [exportError, setExportError] = useState<string | null>(null)
 
-  const locationId = user?.locationId
+  const locationId = activeLocation?.id
   const isOwner = user?.role === "owner"
 
   useEffect(() => {

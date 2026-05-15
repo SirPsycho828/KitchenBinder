@@ -1,8 +1,15 @@
 import { useState } from "react"
 import { Link } from "react-router"
+import { toast } from "sonner"
 import { useAuth } from "@/hooks/useAuth"
+import { useLocation } from "@/hooks/useLocation"
 import { Button } from "@/components/ui/button"
 import { ExportBinderDialog } from "@/components/ExportBinderDialog"
+import {
+  isNotificationEnabled,
+  requestNotificationPermission,
+  removeNotifications,
+} from "@/lib/notifications"
 
 interface NavItem {
   label: string
@@ -48,6 +55,7 @@ const staffLinks: NavItem[] = [
 
 export function SettingsPage() {
   const { user, signOut } = useAuth()
+  const { activeLocation } = useLocation()
   const [exportBinderOpen, setExportBinderOpen] = useState(false)
 
   const links = user?.role === "owner" ? ownerLinks : staffLinks
@@ -74,7 +82,22 @@ export function SettingsPage() {
           ))}
         </div>
 
-        {isOwner && user.locationId && (
+        {isOwner && (
+          <div className="rounded-xl border border-neutral-200 bg-white overflow-hidden">
+            <Link
+              to="/settings/add-location"
+              className="w-full flex items-center justify-between px-4 py-4 hover:bg-neutral-50 active:bg-neutral-100 transition-colors"
+            >
+              <div className="flex flex-col gap-0.5">
+                <span className="text-sm font-medium text-teal-700">Add Location</span>
+                <span className="text-xs text-neutral-500">Set up an additional kitchen</span>
+              </div>
+              <span className="text-teal-400 text-lg leading-none ml-3">+</span>
+            </Link>
+          </div>
+        )}
+
+        {isOwner && activeLocation?.id && (
           <div className="rounded-xl border border-neutral-200 bg-white overflow-hidden">
             <button
               type="button"
@@ -90,6 +113,39 @@ export function SettingsPage() {
           </div>
         )}
 
+        <div className="rounded-xl border border-neutral-200 bg-white overflow-hidden px-4 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex flex-col gap-0.5">
+              <span className="text-sm font-medium text-neutral-900">Push Notifications</span>
+              <span className="text-xs text-neutral-500">
+                {isNotificationEnabled() ? "Enabled" : "Disabled"}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={async () => {
+                if (isNotificationEnabled()) {
+                  await removeNotifications(user!.id)
+                  window.location.reload()
+                } else {
+                  const granted = await requestNotificationPermission(user!.id)
+                  if (!granted) toast.error("Notification permission denied")
+                  else window.location.reload()
+                }
+              }}
+              className={`relative w-11 h-6 rounded-full transition-colors ${
+                isNotificationEnabled() ? "bg-teal-600" : "bg-neutral-300"
+              }`}
+            >
+              <span
+                className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
+                  isNotificationEnabled() ? "translate-x-5" : ""
+                }`}
+              />
+            </button>
+          </div>
+        </div>
+
         <div className="pt-4">
           <Button
             variant="destructive"
@@ -101,11 +157,11 @@ export function SettingsPage() {
         </div>
       </div>
 
-      {isOwner && user?.locationId && (
+      {isOwner && activeLocation?.id && (
         <ExportBinderDialog
           open={exportBinderOpen}
           onClose={() => setExportBinderOpen(false)}
-          locationId={user.locationId}
+          locationId={activeLocation.id}
         />
       )}
     </div>
