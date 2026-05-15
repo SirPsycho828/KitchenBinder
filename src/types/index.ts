@@ -13,7 +13,7 @@ export interface User {
 
 // --- Locations ---
 export type KitchenType = "food_truck" | "ghost_kitchen" | "commissary" | "small_kitchen"
-export type CityCode = "la" | "houston" | "austin" | "miami" | "portland"
+export type CityCode = "la" | "houston" | "austin" | "miami" | "portland" | "generic"
 
 export interface Location {
   id: string

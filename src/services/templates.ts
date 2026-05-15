@@ -66,6 +66,30 @@ export async function updateTemplate(
   })
 }
 
+export async function getSystemTemplatesForOnboarding(kitchenType: KitchenType, cityCode: CityCode) {
+  // Firestore doesn't support OR on different fields in a single query
+  // So we run two queries: one for city-specific, one for universal (null cityCode)
+  const cityQ = query(
+    collection(db, "templates"),
+    where("source", "==", "system"),
+    where("kitchenType", "==", kitchenType),
+    where("cityCode", "==", cityCode),
+    where("isActive", "==", true)
+  )
+  const universalQ = query(
+    collection(db, "templates"),
+    where("source", "==", "system"),
+    where("kitchenType", "==", kitchenType),
+    where("cityCode", "==", null),
+    where("isActive", "==", true)
+  )
+  const [citySnap, universalSnap] = await Promise.all([getDocs(cityQ), getDocs(universalQ)])
+  const cityTemplates = citySnap.docs.map((d) => ({ id: d.id, ...d.data() }) as Template)
+  const universalTemplates = universalSnap.docs.map((d) => ({ id: d.id, ...d.data() }) as Template)
+  // City-specific first, then universal
+  return [...cityTemplates, ...universalTemplates]
+}
+
 export async function deactivateTemplate(templateId: string) {
   await updateDoc(doc(db, "templates", templateId), {
     isActive: false,

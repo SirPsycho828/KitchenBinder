@@ -34,6 +34,13 @@ export async function updateLastActive(uid: string) {
   })
 }
 
+export async function updateUser(
+  uid: string,
+  data: Partial<Pick<User, "displayName" | "locationId">>
+) {
+  await updateDoc(doc(db, "users", uid), data)
+}
+
 export async function getStaffForLocation(locationId: string) {
   const q = query(collection(db, "users"), where("locationId", "==", locationId))
   const snap = await getDocs(q)

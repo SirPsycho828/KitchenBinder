@@ -2,6 +2,7 @@ import {
   doc,
   setDoc,
   updateDoc,
+  deleteDoc,
   collection,
   query,
   where,
@@ -48,6 +49,20 @@ export async function getInvitesForLocation(locationId: string) {
   const q = query(
     collection(db, "staffInvites"),
     where("locationId", "==", locationId)
+  )
+  const snap = await getDocs(q)
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as StaffInvite)
+}
+
+export async function deleteInvite(inviteId: string) {
+  await deleteDoc(doc(db, "staffInvites", inviteId))
+}
+
+export async function getPendingInvitesForLocation(locationId: string) {
+  const q = query(
+    collection(db, "staffInvites"),
+    where("locationId", "==", locationId),
+    where("status", "==", "pending")
   )
   const snap = await getDocs(q)
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as StaffInvite)

@@ -33,7 +33,7 @@ export async function createLocation(data: {
 
 export async function updateLocation(
   locationId: string,
-  data: Partial<Pick<Location, "name" | "address" | "timezone" | "activeShiftId">>
+  data: Partial<Pick<Location, "name" | "type" | "cityCode" | "address" | "timezone" | "activeShiftId">>
 ) {
   await updateDoc(doc(db, "locations", locationId), data)
 }
