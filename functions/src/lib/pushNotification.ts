@@ -6,8 +6,6 @@ import type { NotificationType } from "./notificationTypes"
 // Re-export for use by callers
 export type { NotificationType }
 
-const db = getFirestore()
-
 interface SendNotificationOptions {
   userId: string
   title: string
@@ -20,6 +18,7 @@ interface SendNotificationOptions {
 
 export async function sendNotification(opts: SendNotificationOptions): Promise<void> {
   const { userId, title, body, type, locationId, fallbackPhone } = opts
+  const db = getFirestore()
 
   // Try push first
   const tokensSnap = await db
