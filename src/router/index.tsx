@@ -5,6 +5,8 @@ import { OnboardingPage } from "@/pages/onboarding/OnboardingPage"
 import { NotFoundPage } from "@/pages/NotFoundPage"
 import { SettingsPage } from "@/pages/settings/SettingsPage"
 import { ProfilePage } from "@/pages/settings/ProfilePage"
+import { LocationSettingsPage } from "@/pages/settings/LocationSettingsPage"
+import { StaffPage } from "@/pages/settings/StaffPage"
 
 // Placeholder pages - will be implemented in later phases
 function PlaceholderPage({ name }: { name: string }) {
@@ -68,7 +70,7 @@ export const router = createBrowserRouter([
     path: "/settings/location",
     element: (
       <ProtectedRoute requiredRole="owner">
-        <PlaceholderPage name="Location Settings" />
+        <LocationSettingsPage />
       </ProtectedRoute>
     ),
   },
@@ -76,7 +78,7 @@ export const router = createBrowserRouter([
     path: "/settings/staff",
     element: (
       <ProtectedRoute requiredRole="owner">
-        <PlaceholderPage name="Staff Settings" />
+        <StaffPage />
       </ProtectedRoute>
     ),
   },
