@@ -1,14 +1,14 @@
 import { useState, useEffect, useCallback } from "react"
 import { Link } from "react-router"
 import { useAuth } from "@/hooks/useAuth"
-import { getLocation } from "@/services/locations"
+import { useLocation } from "@/hooks/useLocation"
 import { getShift, getClosedShifts } from "@/services/shifts"
 import { getCredentialsForLocation, getCredentialsForUser, computeCredentialStatus } from "@/services/credentials"
 import { getUsersForLocation } from "@/services/users"
 import { NamePromptCard } from "@/components/NamePromptCard"
 import { OpenShiftFlow } from "@/pages/shift/OpenShiftFlow"
 import { ActiveShiftView } from "@/pages/shift/ActiveShiftView"
-import type { Location, Shift, Credential, CredentialType, User } from "@/types"
+import type { Shift, Credential, CredentialType, User } from "@/types"
 
 const KITCHEN_TYPE_LABELS: Record<string, string> = {
   food_truck: "Food Truck",
@@ -199,7 +199,7 @@ function getGreeting(timezone: string): string {
 
 export function ShiftPage() {
   const { user } = useAuth()
-  const [location, setLocation] = useState<Location | null>(null)
+  const { activeLocation } = useLocation()
   const [activeShift, setActiveShift] = useState<Shift | null>(null)
   const [loading, setLoading] = useState(true)
   const [showOpenShiftFlow, setShowOpenShiftFlow] = useState(false)
@@ -208,12 +208,10 @@ export function ShiftPage() {
   const [recentShifts, setRecentShifts] = useState<Shift[]>([])
 
   const loadData = useCallback(async () => {
-    if (!user?.locationId) return
+    if (!activeLocation?.id) return
     setLoading(true)
-    const loc = await getLocation(user.locationId)
-    setLocation(loc)
-    if (loc?.activeShiftId) {
-      const shift = await getShift(user.locationId, loc.activeShiftId)
+    if (activeLocation.activeShiftId) {
+      const shift = await getShift(activeLocation.id, activeLocation.activeShiftId)
       setActiveShift(shift)
     } else {
       setActiveShift(null)
@@ -221,13 +219,13 @@ export function ShiftPage() {
 
     // Load dashboard data
     const [credResult, shiftsResult] = await Promise.all([
-      user.role === "owner"
+      user?.role === "owner"
         ? Promise.all([
-            getCredentialsForLocation(user.locationId),
-            getUsersForLocation(user.locationId),
+            getCredentialsForLocation(activeLocation.id),
+            getUsersForLocation(activeLocation.id),
           ])
-        : getCredentialsForUser(user.id).then(c => [c, []] as [Credential[], User[]]),
-      getClosedShifts(user.locationId, 3),
+        : getCredentialsForUser(user!.id).then(c => [c, []] as [Credential[], User[]]),
+      getClosedShifts(activeLocation.id, 3),
     ])
 
     const [creds, users] = credResult as [Credential[], User[]]
@@ -240,7 +238,7 @@ export function ShiftPage() {
     setRecentShifts(shiftsResult.shifts)
 
     setLoading(false)
-  }, [user?.locationId, user?.role, user?.id])
+  }, [activeLocation?.id, user?.role, user?.id])
 
   useEffect(() => {
     loadData()
@@ -255,10 +253,10 @@ export function ShiftPage() {
   }
 
   // Active shift → show ActiveShiftView
-  if (activeShift && location && user) {
+  if (activeShift && activeLocation && user) {
     return (
       <ActiveShiftView
-        locationId={location.id}
+        locationId={activeLocation.id}
         shiftId={activeShift.id}
         shift={activeShift}
         userId={user.id}
@@ -267,7 +265,7 @@ export function ShiftPage() {
     )
   }
 
-  if (!user || !location) return null
+  if (!user || !activeLocation) return null
 
   // No active shift → open shift flow
   if (showOpenShiftFlow) {
@@ -284,7 +282,7 @@ export function ShiftPage() {
           Back
         </button>
         <OpenShiftFlow
-          locationId={location.id}
+          locationId={activeLocation.id}
           userId={user.id}
           userRole={user.role}
           onShiftOpened={loadData}
@@ -294,7 +292,7 @@ export function ShiftPage() {
   }
 
   // Dashboard
-  const showNamePrompt = user.role === "owner" && !location.name
+  const showNamePrompt = user.role === "owner" && !activeLocation.name
 
   return (
     <div className="flex-1 overflow-y-auto">
@@ -303,11 +301,11 @@ export function ShiftPage() {
         <div className="flex items-start justify-between">
           <div>
             <h1 className="text-xl font-semibold text-neutral-900">
-              {getGreeting(location.timezone)}
+              {getGreeting(activeLocation.timezone)}
               {user.displayName ? `, ${user.displayName}` : ""}
             </h1>
             <p className="text-sm text-neutral-500 mt-0.5">
-              {location.name || kitchenTypeLabel(location.type)}
+              {activeLocation.name || kitchenTypeLabel(activeLocation.type)}
             </p>
           </div>
           {user.role === "owner" && (
@@ -354,7 +352,7 @@ export function ShiftPage() {
         )}
 
         {/* Recent Shifts */}
-        <RecentShiftsSection shifts={recentShifts} timezone={location.timezone} />
+        <RecentShiftsSection shifts={recentShifts} timezone={activeLocation.timezone} />
       </div>
     </div>
   )

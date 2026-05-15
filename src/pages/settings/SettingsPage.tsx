@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Link } from "react-router"
 import { useAuth } from "@/hooks/useAuth"
+import { useLocation } from "@/hooks/useLocation"
 import { Button } from "@/components/ui/button"
 import { ExportBinderDialog } from "@/components/ExportBinderDialog"
 
@@ -48,6 +49,7 @@ const staffLinks: NavItem[] = [
 
 export function SettingsPage() {
   const { user, signOut } = useAuth()
+  const { activeLocation } = useLocation()
   const [exportBinderOpen, setExportBinderOpen] = useState(false)
 
   const links = user?.role === "owner" ? ownerLinks : staffLinks
@@ -74,7 +76,7 @@ export function SettingsPage() {
           ))}
         </div>
 
-        {isOwner && user.locationId && (
+        {isOwner && activeLocation?.id && (
           <div className="rounded-xl border border-neutral-200 bg-white overflow-hidden">
             <button
               type="button"
@@ -101,11 +103,11 @@ export function SettingsPage() {
         </div>
       </div>
 
-      {isOwner && user?.locationId && (
+      {isOwner && activeLocation?.id && (
         <ExportBinderDialog
           open={exportBinderOpen}
           onClose={() => setExportBinderOpen(false)}
-          locationId={user.locationId}
+          locationId={activeLocation.id}
         />
       )}
     </div>

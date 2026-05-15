@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router"
 import { toast } from "sonner"
 import { useAuth } from "@/hooks/useAuth"
+import { useLocation } from "@/hooks/useLocation"
 import { getStaffForLocation, updateUser } from "@/services/users"
 import { getPendingInvitesForLocation, deleteInvite } from "@/services/staffInvites"
 import { InviteStaffDialog } from "@/components/InviteStaffDialog"
@@ -21,6 +22,7 @@ function formatPhone(raw: string): string {
 export function StaffPage() {
   const navigate = useNavigate()
   const { user } = useAuth()
+  const { activeLocation } = useLocation()
 
   const [staff, setStaff] = useState<User[]>([])
   const [invites, setInvites] = useState<StaffInvite[]>([])
@@ -28,10 +30,10 @@ export function StaffPage() {
   const [inviteDialogOpen, setInviteDialogOpen] = useState(false)
 
   const loadData = useCallback(async () => {
-    if (!user?.locationId) return
+    if (!activeLocation?.id) return
     const [staffList, inviteList] = await Promise.all([
-      getStaffForLocation(user.locationId),
-      getPendingInvitesForLocation(user.locationId),
+      getStaffForLocation(activeLocation.id),
+      getPendingInvitesForLocation(activeLocation.id),
     ])
 
     // Owner first, then alphabetical by displayName
@@ -43,7 +45,7 @@ export function StaffPage() {
 
     setStaff(sorted)
     setInvites(inviteList)
-  }, [user?.locationId])
+  }, [activeLocation?.id])
 
   useEffect(() => {
     setLoading(true)
@@ -218,12 +220,12 @@ export function StaffPage() {
         )}
       </div>
 
-      {user?.locationId && (
+      {activeLocation?.id && (
         <InviteStaffDialog
           open={inviteDialogOpen}
           onOpenChange={setInviteDialogOpen}
-          locationId={user.locationId}
-          userId={user.id}
+          locationId={activeLocation.id}
+          userId={user?.id ?? ""}
           onInviteSent={loadData}
           existingPhones={existingPhones}
         />

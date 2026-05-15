@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { toast } from "sonner"
 import { useAuth } from "@/hooks/useAuth"
+import { useLocation } from "@/hooks/useLocation"
 import { updateLocation } from "@/services/locations"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -10,20 +11,21 @@ const DISMISS_KEY = "namePromptDismissed"
 
 export function NamePromptCard() {
   const { user } = useAuth()
+  const { activeLocation } = useLocation()
   const [dismissed, setDismissed] = useState(
     () => localStorage.getItem(DISMISS_KEY) === "true"
   )
   const [name, setName] = useState("")
   const [saving, setSaving] = useState(false)
 
-  if (dismissed || !user?.locationId) return null
+  if (dismissed || !activeLocation?.id) return null
 
   async function handleSave() {
     const trimmed = name.trim()
     if (!trimmed || trimmed.length > 80) return
     setSaving(true)
     try {
-      await updateLocation(user!.locationId!, { name: trimmed })
+      await updateLocation(activeLocation!.id, { name: trimmed })
       toast.success("Saved")
       setDismissed(true)
     } catch {

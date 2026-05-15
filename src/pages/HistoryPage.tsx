@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router"
 import { useAuth } from "@/hooks/useAuth"
+import { useLocation } from "@/hooks/useLocation"
 import { getClosedShifts } from "@/services/shifts"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -104,6 +105,7 @@ function ShiftRow({ shift, onClick }: ShiftRowProps) {
 export function HistoryPage() {
   const navigate = useNavigate()
   const { user } = useAuth()
+  const { activeLocation } = useLocation()
 
   const [shifts, setShifts] = useState<Shift[]>([])
   const [lastDoc, setLastDoc] = useState<DocumentSnapshot | null>(null)
@@ -114,33 +116,33 @@ export function HistoryPage() {
   const isOwner = user?.role === "owner"
 
   const loadInitial = useCallback(async () => {
-    if (!user?.locationId) return
+    if (!activeLocation?.id) return
     setLoading(true)
     try {
-      const result = await getClosedShifts(user.locationId, 20)
+      const result = await getClosedShifts(activeLocation.id, 20)
       const filtered = isOwner
         ? result.shifts
-        : result.shifts.filter((s) => s.openedBy === user.id)
+        : result.shifts.filter((s) => s.openedBy === user?.id)
       setShifts(filtered)
       setLastDoc(result.lastDoc)
       setHasMore(result.hasMore)
     } finally {
       setLoading(false)
     }
-  }, [user?.locationId, user?.id, isOwner])
+  }, [activeLocation?.id, user?.id, isOwner])
 
   useEffect(() => {
     loadInitial()
   }, [loadInitial])
 
   async function handleLoadMore() {
-    if (!user?.locationId || !lastDoc || loadingMore) return
+    if (!activeLocation?.id || !lastDoc || loadingMore) return
     setLoadingMore(true)
     try {
-      const result = await getClosedShifts(user.locationId, 20, lastDoc)
+      const result = await getClosedShifts(activeLocation.id, 20, lastDoc)
       const filtered = isOwner
         ? result.shifts
-        : result.shifts.filter((s) => s.openedBy === user.id)
+        : result.shifts.filter((s) => s.openedBy === user?.id)
       setShifts((prev) => [...prev, ...filtered])
       setLastDoc(result.lastDoc)
       setHasMore(result.hasMore)

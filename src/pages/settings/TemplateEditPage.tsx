@@ -2,6 +2,7 @@ import { useState, useEffect } from "react"
 import { useNavigate, useParams } from "react-router"
 import { toast } from "sonner"
 import { useAuth } from "@/hooks/useAuth"
+import { useLocation } from "@/hooks/useLocation"
 import {
   getTemplate,
   createTemplate,
@@ -39,6 +40,7 @@ export function TemplateEditPage() {
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
   const { user } = useAuth()
+  const { activeLocation } = useLocation()
 
   const isNew = !id
 
@@ -134,9 +136,9 @@ export function TemplateEditPage() {
     setSaving(true)
     try {
       if (isNew) {
-        if (!user?.locationId) return
+        if (!activeLocation?.id) return
         const newId = await createTemplate({
-          locationId: user.locationId,
+          locationId: activeLocation.id,
           name: trimmedName,
           items: finalItems,
         })
