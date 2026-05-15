@@ -4,6 +4,7 @@ import { getLocation } from "@/services/locations"
 import { getShift } from "@/services/shifts"
 import { NamePromptCard } from "@/components/NamePromptCard"
 import { OpenShiftFlow } from "@/pages/shift/OpenShiftFlow"
+import { ActiveShiftView } from "@/pages/shift/ActiveShiftView"
 import type { Location, Shift } from "@/types"
 
 export function ShiftPage() {
@@ -52,11 +53,13 @@ export function ShiftPage() {
         />
       )}
       {activeShift && (
-        <div className="flex-1 flex items-center justify-center">
-          <p className="text-sm text-neutral-500">
-            Active shift — checklist view coming next
-          </p>
-        </div>
+        <ActiveShiftView
+          locationId={location!.id}
+          shiftId={activeShift.id}
+          shift={activeShift}
+          userId={user!.id}
+          onCloseShift={loadData}
+        />
       )}
     </div>
   )
