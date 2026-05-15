@@ -89,3 +89,48 @@ export async function getPhotoUrl(
   )
   return getDownloadURL(photoRef)
 }
+
+/**
+ * Upload a credential photo blob to Cloud Storage.
+ * Path: locations/{locationId}/credentials/{credentialId}.jpg
+ */
+export async function uploadCredentialPhoto(
+  locationId: string,
+  credentialId: string,
+  blob: Blob
+): Promise<string> {
+  const photoRef = ref(
+    storage,
+    `locations/${locationId}/credentials/${credentialId}.jpg`
+  )
+  await uploadBytes(photoRef, blob, { contentType: "image/jpeg" })
+  return getDownloadURL(photoRef)
+}
+
+/**
+ * Delete a credential photo from Cloud Storage.
+ */
+export async function deleteCredentialPhoto(
+  locationId: string,
+  credentialId: string
+): Promise<void> {
+  const photoRef = ref(
+    storage,
+    `locations/${locationId}/credentials/${credentialId}.jpg`
+  )
+  await deleteObject(photoRef)
+}
+
+/**
+ * Get the download URL for a credential photo.
+ */
+export async function getCredentialPhotoUrl(
+  locationId: string,
+  credentialId: string
+): Promise<string> {
+  const photoRef = ref(
+    storage,
+    `locations/${locationId}/credentials/${credentialId}.jpg`
+  )
+  return getDownloadURL(photoRef)
+}
