@@ -25,79 +25,109 @@ function FeaturesSection() {
         EVERYTHING ON THE PASS
       </motion.h2>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {[0, 1, 2, 3].map((i) => (
-          <motion.div
-            key={i}
-            initial={{ opacity: 0, y: 20 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.4, delay: 0.1 + i * 0.1 }}
-            className={
-              i === 0
-                ? "bg-card border border-border rounded-[6px] p-6 md:p-8 shadow-sm md:row-span-2 flex flex-col justify-between"
-                : i === 3
-                ? "bg-card border border-border rounded-[6px] p-6 shadow-sm md:col-span-2"
-                : "bg-card border border-border rounded-[6px] p-6 shadow-sm"
-            }
-          >
-            {i === 0 && (
-              <>
-                <div>
-                  <div className="w-12 h-12 rounded-[4px] bg-primary/10 flex items-center justify-center mb-4">
-                    <ClipboardCheck className="w-6 h-6 text-primary" />
-                  </div>
-                  <h3 className="font-heading text-2xl text-foreground mb-2">SHIFT CHECKLISTS</h3>
-                  <p className="text-muted-foreground leading-relaxed">
-                    Customizable templates that freeze into each shift. Opening temps, closing
-                    procedures, mid-service checks — structured exactly how your kitchen runs.
-                  </p>
-                </div>
-                <div className="mt-6 pt-4 border-t border-border">
-                  <p className="text-sm text-muted-foreground font-medium tracking-wide uppercase">
-                    Template-based &middot; Photo capture &middot; Override logging
-                  </p>
-                </div>
-              </>
-            )}
-            {i === 1 && (
-              <>
-                <div className="w-10 h-10 rounded-[4px] bg-accent/10 flex items-center justify-center mb-3">
-                  <ShieldCheck className="w-5 h-5 text-accent" />
-                </div>
-                <h3 className="font-heading text-xl text-foreground mb-1">CREDENTIAL TRACKING</h3>
-                <p className="text-muted-foreground text-sm leading-relaxed">
-                  Food handler certs, licenses, and permits — with SMS alerts before they expire.
-                  Never get caught short by an inspector.
-                </p>
-              </>
-            )}
-            {i === 2 && (
-              <>
-                <div className="w-10 h-10 rounded-[4px] bg-success/10 flex items-center justify-center mb-3">
-                  <Clock className="w-5 h-5 text-success" />
-                </div>
-                <h3 className="font-heading text-xl text-foreground mb-1">SHIFT HISTORY</h3>
-                <p className="text-muted-foreground text-sm leading-relaxed">
-                  Every shift logged with timestamps, photos, and completion data.
-                  Export inspector-ready PDFs with one tap.
-                </p>
-              </>
-            )}
-            {i === 3 && (
-              <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-[4px] bg-warning/10 flex items-center justify-center shrink-0">
-                  <MapPin className="w-5 h-5 text-warning" />
-                </div>
-                <div>
-                  <h3 className="font-heading text-xl text-foreground mb-1">MULTI-LOCATION</h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed">
-                    Running a food truck fleet or multiple kitchens? Manage them all from one account.
-                    Staff, templates, and credentials per location — with a cross-location dashboard.
-                  </p>
-                </div>
+        {/* Shift Checklists — tall card with photo */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.4, delay: 0.1 }}
+          className="bg-card border border-border rounded-[6px] shadow-sm md:row-span-2 flex flex-col overflow-hidden"
+        >
+          <div className="relative h-48 md:h-64 overflow-hidden">
+            <img
+              src="/images/feature-chef.jpg"
+              alt="Chef working at a commercial kitchen stove"
+              className="w-full h-full object-cover"
+              loading="lazy"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-card via-card/40 to-transparent" />
+            <div className="absolute bottom-4 left-4">
+              <div className="w-10 h-10 rounded-[4px] bg-primary/90 flex items-center justify-center">
+                <ClipboardCheck className="w-5 h-5 text-white" />
               </div>
-            )}
-          </motion.div>
-        ))}
+            </div>
+          </div>
+          <div className="p-6 md:p-8 flex flex-col flex-1 justify-between">
+            <div>
+              <h3 className="font-heading text-2xl text-foreground mb-2">SHIFT CHECKLISTS</h3>
+              <p className="text-muted-foreground leading-relaxed">
+                Customizable templates that freeze into each shift. Opening temps, closing
+                procedures, mid-service checks — structured exactly how your kitchen runs.
+              </p>
+            </div>
+            <div className="mt-6 pt-4 border-t border-border">
+              <p className="text-sm text-muted-foreground font-medium tracking-wide uppercase">
+                Template-based &middot; Photo capture &middot; Override logging
+              </p>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Credential Tracking */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.4, delay: 0.2 }}
+          className="bg-card border border-border rounded-[6px] p-6 shadow-sm"
+        >
+          <div className="w-10 h-10 rounded-[4px] bg-accent/10 flex items-center justify-center mb-3">
+            <ShieldCheck className="w-5 h-5 text-accent" />
+          </div>
+          <h3 className="font-heading text-xl text-foreground mb-1">CREDENTIAL TRACKING</h3>
+          <p className="text-muted-foreground text-sm leading-relaxed">
+            Food handler certs, licenses, and permits — with SMS alerts before they expire.
+            Never get caught short by an inspector.
+          </p>
+        </motion.div>
+
+        {/* Shift History — with pass photo */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.4, delay: 0.3 }}
+          className="bg-card border border-border rounded-[6px] shadow-sm overflow-hidden"
+        >
+          <div className="flex flex-col sm:flex-row">
+            <div className="sm:w-2/5 h-36 sm:h-auto overflow-hidden">
+              <img
+                src="/images/feature-pass.jpg"
+                alt="Food warming lamp illuminating a plated dish at the pass"
+                className="w-full h-full object-cover"
+                loading="lazy"
+              />
+            </div>
+            <div className="p-6 sm:w-3/5 flex flex-col justify-center">
+              <div className="w-10 h-10 rounded-[4px] bg-success/10 flex items-center justify-center mb-3">
+                <Clock className="w-5 h-5 text-success" />
+              </div>
+              <h3 className="font-heading text-xl text-foreground mb-1">SHIFT HISTORY</h3>
+              <p className="text-muted-foreground text-sm leading-relaxed">
+                Every shift logged with timestamps, photos, and completion data.
+                Export inspector-ready PDFs with one tap.
+              </p>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Multi-Location — wide card */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.4, delay: 0.4 }}
+          className="bg-card border border-border rounded-[6px] p-6 shadow-sm md:col-span-2"
+        >
+          <div className="flex items-start gap-4">
+            <div className="w-10 h-10 rounded-[4px] bg-warning/10 flex items-center justify-center shrink-0">
+              <MapPin className="w-5 h-5 text-warning" />
+            </div>
+            <div>
+              <h3 className="font-heading text-xl text-foreground mb-1">MULTI-LOCATION</h3>
+              <p className="text-muted-foreground text-sm leading-relaxed">
+                Running a food truck fleet or multiple kitchens? Manage them all from one account.
+                Staff, templates, and credentials per location — with a cross-location dashboard.
+              </p>
+            </div>
+          </div>
+        </motion.div>
       </div>
     </section>
   )
@@ -143,11 +173,22 @@ export function LandingPage() {
         </div>
       </nav>
 
-      {/* Hero */}
-      <section className="relative bg-cast-iron pt-14 overflow-hidden">
-        <div className="absolute inset-0 opacity-[0.03]" style={{
-          backgroundImage: `repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.1) 39px, rgba(255,255,255,0.1) 40px)`,
-        }} />
+      {/* Hero — full-bleed photo background */}
+      <section className="relative pt-14 overflow-hidden">
+        {/* Background image */}
+        <div className="absolute inset-0">
+          <img
+            src="/images/hero-kitchen.jpg"
+            alt=""
+            className="w-full h-full object-cover"
+          />
+          {/* Dark overlay for text legibility */}
+          <div className="absolute inset-0 bg-cast-iron/75" />
+          {/* Subtle grid texture */}
+          <div className="absolute inset-0 opacity-[0.03]" style={{
+            backgroundImage: `repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.1) 39px, rgba(255,255,255,0.1) 40px)`,
+          }} />
+        </div>
         <div className="relative max-w-6xl mx-auto px-4 py-24 md:py-36 text-center">
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
@@ -188,7 +229,7 @@ export function LandingPage() {
             </a>
           </motion.div>
         </div>
-        {/* Flame gradient at bottom edge */}
+        {/* Gradient at bottom edge */}
         <div className="absolute bottom-0 inset-x-0 h-24 bg-gradient-to-t from-background to-transparent" />
       </section>
 

@@ -156,15 +156,25 @@ export function LoginPage() {
   }
 
   return (
-    <div className="min-h-dvh flex flex-col bg-cast-iron">
-      {/* Brand header */}
-      <div className="pt-16 pb-8 text-center">
-        <h1 className="font-heading text-4xl text-cast-iron-foreground tracking-wide">
-          KITCHENBINDER
-        </h1>
-        <p className="text-cast-iron-foreground/50 text-sm mt-1">
-          Kitchen compliance, line speed
-        </p>
+    <div className="min-h-dvh flex flex-col">
+      {/* Brand header with background photo */}
+      <div className="relative pt-16 pb-8 text-center">
+        <div className="absolute inset-0">
+          <img
+            src="/images/auth-bg.jpg"
+            alt=""
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-cast-iron/80" />
+        </div>
+        <div className="relative">
+          <h1 className="font-heading text-4xl text-cast-iron-foreground tracking-wide">
+            KITCHENBINDER
+          </h1>
+          <p className="text-cast-iron-foreground/50 text-sm mt-1">
+            Kitchen compliance, line speed
+          </p>
+        </div>
       </div>
 
       {/* Auth card */}
