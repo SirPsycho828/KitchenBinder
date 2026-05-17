@@ -12,7 +12,7 @@ const variantStyles: Record<BadgeVariant, string> = {
   success: "bg-success-light text-success",
   warning: "bg-warning-light text-warning-dark",
   error: "bg-error-light text-error",
-  neutral: "bg-neutral-200 text-neutral-600",
+  neutral: "bg-neutral-200 text-muted-foreground",
 }
 
 export function StatusBadge({ variant, children, className }: StatusBadgeProps) {

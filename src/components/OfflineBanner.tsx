@@ -40,7 +40,7 @@ export function OfflineBanner() {
 
   return (
     <div
-      className="bg-neutral-200 text-neutral-600 text-xs text-center py-2 px-4 shrink-0 cursor-pointer"
+      className="bg-neutral-200 text-muted-foreground text-xs text-center py-2 px-4 shrink-0 cursor-pointer"
       onClick={() => setCollapsed(true)}
     >
       Offline - changes will sync when connection returns

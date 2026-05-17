@@ -8,7 +8,12 @@ import {
 import {
   onAuthStateChanged,
   signInWithPhoneNumber,
+  signInWithPopup,
   signOut as firebaseSignOut,
+  sendSignInLinkToEmail,
+  isSignInWithEmailLink,
+  signInWithEmailLink,
+  GoogleAuthProvider,
   RecaptchaVerifier,
   type ConfirmationResult,
   type User as FirebaseUser,
@@ -17,6 +22,8 @@ import { auth } from "@/lib/firebase"
 import { getUser, createUser, updateLastActive } from "@/services/users"
 import { findPendingInvite, claimInvite } from "@/services/staffInvites"
 import type { User } from "@/types"
+
+const EMAIL_LINK_KEY = "emailForSignIn"
 
 interface AuthState {
   firebaseUser: FirebaseUser | null
@@ -27,6 +34,8 @@ interface AuthState {
 interface AuthContextValue extends AuthState {
   sendVerificationCode: (phone: string) => Promise<ConfirmationResult>
   confirmCode: (confirmation: ConfirmationResult, code: string) => Promise<void>
+  signInWithGoogle: () => Promise<void>
+  sendEmailSignInLink: (email: string) => Promise<void>
   signOut: () => Promise<void>
   refreshUser: () => Promise<void>
 }
@@ -40,6 +49,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loading: true,
   })
 
+  // Complete email link sign-in if returning from a magic link
+  useEffect(() => {
+    if (isSignInWithEmailLink(auth, window.location.href)) {
+      const email = window.localStorage.getItem(EMAIL_LINK_KEY)
+      if (email) {
+        signInWithEmailLink(auth, email, window.location.href)
+          .then(() => {
+            window.localStorage.removeItem(EMAIL_LINK_KEY)
+            // Clean the URL of the sign-in parameters
+            window.history.replaceState(null, "", window.location.pathname)
+          })
+          .catch(() => {
+            // Auth state listener will handle the failed case
+          })
+      }
+    }
+  }, [])
+
   // Load user document when Firebase auth state changes
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
@@ -52,14 +79,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         let user = await getUser(firebaseUser.uid)
 
         if (!user) {
-          // New user - check for staff invite
+          // New user - check for staff invite by phone or email
           const phone = firebaseUser.phoneNumber ?? ""
-          const invite = await findPendingInvite(phone)
+          const email = firebaseUser.email ?? ""
+          const invite = phone ? await findPendingInvite(phone) : null
 
           if (invite) {
             // Staff signup via invite
             await createUser(firebaseUser.uid, {
               phone,
+              email,
               displayName: invite.displayName,
               role: "staff",
               locationIds: [invite.locationId],
@@ -83,7 +112,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const sendVerificationCode = useCallback(async (phone: string) => {
-    // Create invisible reCAPTCHA verifier
     const verifier = new RecaptchaVerifier(auth, "recaptcha-container", {
       size: "invisible",
     })
@@ -94,10 +122,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const confirmCode = useCallback(
     async (confirmation: ConfirmationResult, code: string) => {
       await confirmation.confirm(code)
-      // onAuthStateChanged will fire and load/create user doc
     },
     []
   )
+
+  const signInWithGoogle = useCallback(async () => {
+    const provider = new GoogleAuthProvider()
+    await signInWithPopup(auth, provider)
+  }, [])
+
+  const sendEmailSignInLink = useCallback(async (email: string) => {
+    const actionCodeSettings = {
+      url: window.location.origin + "/login",
+      handleCodeInApp: true,
+    }
+    await sendSignInLinkToEmail(auth, email, actionCodeSettings)
+    window.localStorage.setItem(EMAIL_LINK_KEY, email)
+  }, [])
 
   const signOut = useCallback(async () => {
     await firebaseSignOut(auth)
@@ -111,7 +152,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ ...state, sendVerificationCode, confirmCode, signOut, refreshUser }}
+      value={{
+        ...state,
+        sendVerificationCode,
+        confirmCode,
+        signInWithGoogle,
+        sendEmailSignInLink,
+        signOut,
+        refreshUser,
+      }}
     >
       {children}
       <div id="recaptcha-container" />

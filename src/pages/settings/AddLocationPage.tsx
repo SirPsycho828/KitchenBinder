@@ -46,7 +46,7 @@ export function AddLocationPage() {
   if (locations.length >= MAX_LOCATIONS) {
     return (
       <div className="flex-1 flex items-center justify-center p-4">
-        <p className="text-sm text-neutral-500">Maximum of {MAX_LOCATIONS} locations reached.</p>
+        <p className="text-sm text-muted-foreground">Maximum of {MAX_LOCATIONS} locations reached.</p>
       </div>
     )
   }
@@ -122,13 +122,13 @@ export function AddLocationPage() {
             if (step === 1) navigate(-1)
             else setStep((s) => (s - 1) as 1 | 2 | 3)
           }}
-          className="text-sm text-neutral-500 hover:text-neutral-700"
+          className="text-sm text-muted-foreground hover:text-foreground"
         >
           <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
           </svg>
         </button>
-        <h1 className="text-lg font-semibold text-neutral-900">Add Location</h1>
+        <h1 className="text-lg font-semibold text-foreground">Add Location</h1>
       </div>
 
       {/* Step progress */}

@@ -10,7 +10,7 @@ interface AppShellProps {
 
 export function AppShell({ title, action }: AppShellProps) {
   return (
-    <div className="h-dvh flex flex-col bg-neutral-50">
+    <div className="h-dvh flex flex-col bg-background">
       <TopBar title={title} action={action} />
       <OfflineBanner />
       <Outlet />

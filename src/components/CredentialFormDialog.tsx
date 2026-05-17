@@ -259,7 +259,7 @@ export function CredentialFormDialog({
           <form onSubmit={handleSave} className="space-y-4 pt-2">
             {/* Type */}
             <div className="space-y-1.5">
-              <label htmlFor="cred-type" className="text-sm font-medium text-neutral-700">
+              <label htmlFor="cred-type" className="text-sm font-medium text-foreground">
                 Type <span className="text-destructive">*</span>
               </label>
               <select
@@ -283,7 +283,7 @@ export function CredentialFormDialog({
             {/* Custom label — only when type is "other" */}
             {type === "other" && (
               <div className="space-y-1.5">
-                <label htmlFor="cred-custom-label" className="text-sm font-medium text-neutral-700">
+                <label htmlFor="cred-custom-label" className="text-sm font-medium text-foreground">
                   Label <span className="text-destructive">*</span>
                 </label>
                 <Input
@@ -304,8 +304,8 @@ export function CredentialFormDialog({
 
             {/* Issued date */}
             <div className="space-y-1.5">
-              <label htmlFor="cred-issued" className="text-sm font-medium text-neutral-700">
-                Issued Date <span className="text-neutral-400 text-xs font-normal">(optional)</span>
+              <label htmlFor="cred-issued" className="text-sm font-medium text-foreground">
+                Issued Date <span className="text-muted-foreground text-xs font-normal">(optional)</span>
               </label>
               <input
                 id="cred-issued"
@@ -322,7 +322,7 @@ export function CredentialFormDialog({
 
             {/* Expiration date */}
             <div className="space-y-1.5">
-              <label htmlFor="cred-expires" className="text-sm font-medium text-neutral-700">
+              <label htmlFor="cred-expires" className="text-sm font-medium text-foreground">
                 Expiration Date <span className="text-destructive">*</span>
               </label>
               <input
@@ -340,7 +340,7 @@ export function CredentialFormDialog({
 
             {/* Certificate photo */}
             <div className="space-y-1.5">
-              <p className="text-sm font-medium text-neutral-700">Certificate Photo</p>
+              <p className="text-sm font-medium text-foreground">Certificate Photo</p>
               <input
                 ref={fileInputRef}
                 type="file"
@@ -355,13 +355,13 @@ export function CredentialFormDialog({
                   <img
                     src={photoPreview}
                     alt="Certificate preview"
-                    className="h-20 w-20 rounded-lg object-cover border border-neutral-200"
+                    className="h-20 w-20 rounded-lg object-cover border border-border"
                   />
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     disabled={submitting}
-                    className="text-sm text-teal-600 hover:text-teal-700 font-medium transition-colors disabled:opacity-50"
+                    className="text-sm text-primary hover:text-primary font-medium transition-colors disabled:opacity-50"
                   >
                     Change photo
                   </button>
@@ -371,7 +371,7 @@ export function CredentialFormDialog({
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={submitting}
-                  className="w-full rounded-xl border border-dashed border-neutral-300 py-3 text-sm font-medium text-teal-600 hover:border-teal-400 hover:bg-teal-50/50 transition-colors disabled:opacity-50"
+                  className="w-full rounded-[6px] border border-dashed border-neutral-300 py-3 text-sm font-medium text-primary hover:border-teal-400 hover:bg-primary/5/50 transition-colors disabled:opacity-50"
                 >
                   + Add Photo
                 </button>
@@ -399,7 +399,7 @@ export function CredentialFormDialog({
 
             {/* Delete — edit mode only */}
             {isEditMode && (
-              <div className="pt-2 border-t border-neutral-100">
+              <div className="pt-2 border-t border-border">
                 <button
                   type="button"
                   onClick={() => setShowDeleteConfirm(true)}

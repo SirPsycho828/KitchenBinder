@@ -55,17 +55,17 @@ function AggregateSummary({ statuses }: { statuses: LocationStatus[] }) {
 
   return (
     <div className="grid grid-cols-3 gap-3">
-      <div className="rounded-xl border border-neutral-200 bg-white p-3 text-center">
-        <p className="text-2xl font-bold text-teal-700">{activeShifts}</p>
-        <p className="text-xs text-neutral-500 mt-0.5">Active Shifts</p>
+      <div className="rounded-[6px] border border-border bg-card p-3 text-center">
+        <p className="text-2xl font-bold text-primary">{activeShifts}</p>
+        <p className="text-xs text-muted-foreground mt-0.5">Active Shifts</p>
       </div>
-      <div className={`rounded-xl border p-3 text-center ${totalAlerts > 0 ? "border-red-200 bg-red-50" : "border-neutral-200 bg-white"}`}>
-        <p className={`text-2xl font-bold ${totalAlerts > 0 ? "text-red-700" : "text-neutral-400"}`}>{totalAlerts}</p>
-        <p className="text-xs text-neutral-500 mt-0.5">Credential Alerts</p>
+      <div className={`rounded-[6px] border p-3 text-center ${totalAlerts > 0 ? "border-red-200 bg-red-50" : "border-border bg-card"}`}>
+        <p className={`text-2xl font-bold ${totalAlerts > 0 ? "text-red-700" : "text-muted-foreground"}`}>{totalAlerts}</p>
+        <p className="text-xs text-muted-foreground mt-0.5">Credential Alerts</p>
       </div>
-      <div className="rounded-xl border border-neutral-200 bg-white p-3 text-center">
-        <p className="text-2xl font-bold text-neutral-700">{statuses.length}</p>
-        <p className="text-xs text-neutral-500 mt-0.5">Locations</p>
+      <div className="rounded-[6px] border border-border bg-card p-3 text-center">
+        <p className="text-2xl font-bold text-foreground">{statuses.length}</p>
+        <p className="text-xs text-muted-foreground mt-0.5">Locations</p>
       </div>
     </div>
   )
@@ -85,7 +85,7 @@ function LocationStatusCard({
     <button
       type="button"
       onClick={onSelect}
-      className="w-full text-left rounded-xl border border-neutral-200 bg-white p-4 hover:bg-neutral-50 transition-colors active:bg-neutral-100"
+      className="w-full text-left rounded-[6px] border border-border bg-card p-4 hover:bg-background transition-colors active:bg-muted"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
@@ -97,11 +97,11 @@ function LocationStatusCard({
               }`}
               title={activeShift ? "Shift active" : "No active shift"}
             />
-            <h3 className="text-sm font-semibold text-neutral-900 truncate">
+            <h3 className="text-sm font-semibold text-foreground truncate">
               {location.name || "Unnamed Location"}
             </h3>
           </div>
-          <p className="text-xs text-neutral-500 mt-0.5 ml-[18px]">
+          <p className="text-xs text-muted-foreground mt-0.5 ml-[18px]">
             {kitchenTypeLabel(location.type)}
           </p>
 
@@ -109,7 +109,7 @@ function LocationStatusCard({
           {!loading && (
             <div className="flex items-center gap-2 mt-2 ml-[18px]">
               {activeShift && (
-                <span className="inline-flex items-center rounded-full bg-teal-50 border border-teal-200 px-2 py-0.5 text-xs font-medium text-teal-700">
+                <span className="inline-flex items-center rounded-full bg-teal-50 border border-teal-200 px-2 py-0.5 text-xs font-medium text-primary">
                   Shift open
                 </span>
               )}
@@ -124,20 +124,20 @@ function LocationStatusCard({
                 </span>
               )}
               {!activeShift && alertCount === 0 && (
-                <span className="text-xs text-neutral-400">No active shift</span>
+                <span className="text-xs text-muted-foreground">No active shift</span>
               )}
             </div>
           )}
           {loading && (
             <div className="mt-2 ml-[18px]">
-              <div className="h-4 w-24 bg-neutral-100 rounded animate-pulse" />
+              <div className="h-4 w-24 bg-muted rounded animate-pulse" />
             </div>
           )}
         </div>
 
         {/* Chevron */}
         <svg
-          className="h-5 w-5 text-neutral-400 shrink-0 mt-0.5"
+          className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -218,17 +218,17 @@ export function CrossLocationDashboard({
         {/* Greeting header */}
         <div className="flex items-start justify-between">
           <div>
-            <h1 className="text-xl font-semibold text-neutral-900">
+            <h1 className="text-xl font-semibold text-foreground">
               {getGreeting(timezone)}
               {user.displayName ? `, ${user.displayName}` : ""}
             </h1>
-            <p className="text-sm text-neutral-500 mt-0.5">
+            <p className="text-sm text-muted-foreground mt-0.5">
               {locations.length} locations
             </p>
           </div>
           <Link
             to="/settings"
-            className="p-2 -mr-2 text-neutral-400 hover:text-neutral-600 transition-colors"
+            className="p-2 -mr-2 text-muted-foreground hover:text-muted-foreground transition-colors"
             aria-label="Settings"
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -243,16 +243,16 @@ export function CrossLocationDashboard({
         {isLoading && (
           <div className="grid grid-cols-3 gap-3">
             {[0, 1, 2].map((i) => (
-              <div key={i} className="rounded-xl border border-neutral-200 bg-white p-3">
-                <div className="h-8 w-10 bg-neutral-100 rounded animate-pulse mx-auto" />
-                <div className="h-3 w-16 bg-neutral-100 rounded animate-pulse mx-auto mt-2" />
+              <div key={i} className="rounded-[6px] border border-border bg-card p-3">
+                <div className="h-8 w-10 bg-muted rounded animate-pulse mx-auto" />
+                <div className="h-3 w-16 bg-muted rounded animate-pulse mx-auto mt-2" />
               </div>
             ))}
           </div>
         )}
 
         {/* Location heading */}
-        <h2 className="text-sm font-semibold text-neutral-700">Your Locations</h2>
+        <h2 className="text-sm font-semibold text-foreground">Your Locations</h2>
 
         {/* Location cards */}
         <div className="space-y-3">

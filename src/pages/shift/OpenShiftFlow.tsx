@@ -154,7 +154,7 @@ export function OpenShiftFlow({
       <div className="flex-1 flex flex-col px-4 pt-6 pb-8 gap-5">
         <div>
           <h1 className="text-xl font-semibold">Expired Credentials</h1>
-          <p className="text-sm text-neutral-500 mt-1">
+          <p className="text-sm text-muted-foreground mt-1">
             The following{" "}
             {expiredCreds.length === 1 ? "credential has" : "credentials have"} expired
           </p>
@@ -220,13 +220,13 @@ export function OpenShiftFlow({
       <div>
         <h1 className="text-xl font-semibold">Start a Shift</h1>
         {templates.length > 1 && (
-          <p className="text-sm text-neutral-500 mt-1">Pick a checklist</p>
+          <p className="text-sm text-muted-foreground mt-1">Pick a checklist</p>
         )}
       </div>
 
       {templates.length === 0 ? (
         <div className="flex-1 flex items-center justify-center">
-          <p className="text-sm text-neutral-500 text-center">
+          <p className="text-sm text-muted-foreground text-center">
             No templates found. Create one in Settings &gt; Templates.
           </p>
         </div>
@@ -242,10 +242,10 @@ export function OpenShiftFlow({
                     key={t.id}
                     onClick={() => setSelectedId(t.id)}
                     className={[
-                      "w-full text-left rounded-xl border p-4 transition-colors",
+                      "w-full text-left rounded-[6px] border p-4 transition-colors",
                       isSelected
                         ? "border-primary bg-primary/5"
-                        : "border-neutral-200 bg-white hover:border-neutral-300",
+                        : "border-border bg-card hover:border-neutral-300",
                     ].join(" ")}
                   >
                     <div className="flex items-center justify-between gap-2">

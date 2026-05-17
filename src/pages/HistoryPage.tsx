@@ -5,6 +5,7 @@ import { useLocation } from "@/hooks/useLocation"
 import { getClosedShifts } from "@/services/shifts"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { ClipboardCheck, ChevronRight, AlertTriangle, Camera } from "lucide-react"
 import type { Shift } from "@/types"
 import type { DocumentSnapshot } from "firebase/firestore"
 
@@ -42,60 +43,45 @@ function ShiftRow({ shift, onClick }: ShiftRowProps) {
       type="button"
       onClick={onClick}
       className={cn(
-        "w-full text-left border-b border-neutral-100 px-4 py-3",
-        "hover:bg-neutral-50 active:bg-neutral-100 transition-colors"
+        "w-full text-left border-b border-border px-4 py-3",
+        "hover:bg-muted/50 active:bg-muted transition-colors"
       )}
     >
       <div className="flex items-start justify-between gap-3">
-        {/* Left: date + template name */}
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium text-neutral-900 truncate">
+          <p className="text-sm font-medium text-foreground truncate">
             {shift.templateSnapshot.name}
           </p>
-          <p className="text-xs text-neutral-500 mt-0.5">
+          <p className="text-xs text-muted-foreground mt-0.5">
             {formatShiftDate(shift)} &middot; {formatShiftTime(shift)}
           </p>
         </div>
 
-        {/* Right: stats */}
-        <div className="flex items-center gap-3 text-xs text-neutral-500 shrink-0">
-          {/* Completed */}
+        <div className="flex items-center gap-3 text-xs text-muted-foreground shrink-0">
           <span
             className={cn(
               "font-medium",
-              total > 0 && completed === total
-                ? "text-green-600"
-                : "text-neutral-600"
+              total > 0 && completed === total ? "text-success" : "text-foreground"
             )}
           >
             {completed}/{total}
           </span>
 
-          {/* Flagged */}
           {flagged > 0 && (
-            <span className="flex items-center gap-0.5 text-amber-500 font-medium">
-              <svg className="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M3 2a1 1 0 011-1h1v18H3a1 1 0 01-1-1V2zm3 0h8.586a1 1 0 01.707 1.707L12 7l3.293 3.293a1 1 0 01-.707 1.707H6V2z" />
-              </svg>
+            <span className="flex items-center gap-0.5 text-warning font-medium">
+              <AlertTriangle className="h-3.5 w-3.5" />
               {flagged}
             </span>
           )}
 
-          {/* Photos */}
           {photos > 0 && (
-            <span className="flex items-center gap-0.5 text-neutral-400">
-              <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
-                <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
-              </svg>
+            <span className="flex items-center gap-0.5 text-muted-foreground">
+              <Camera className="h-3.5 w-3.5" />
               {photos}
             </span>
           )}
 
-          {/* Chevron */}
-          <svg className="h-4 w-4 text-neutral-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-          </svg>
+          <ChevronRight className="h-4 w-4 text-muted-foreground/40" />
         </div>
       </div>
     </button>
@@ -163,28 +149,26 @@ export function HistoryPage() {
     <div className="flex-1 flex flex-col overflow-y-auto">
       {/* Header */}
       <div className="px-4 pt-4 pb-3">
-        <h1 className="text-xl font-semibold text-neutral-900">History</h1>
-        <p className="text-sm text-neutral-500 mt-0.5">
+        <h1 className="font-heading text-2xl text-foreground tracking-wide">HISTORY</h1>
+        <p className="text-sm text-muted-foreground mt-0.5">
           {isOwner ? "All closed shifts" : "Your closed shifts"}
         </p>
       </div>
 
-      {/* Shift list */}
+      {/* List */}
       {shifts.length === 0 ? (
         <div className="flex-1 flex flex-col items-center justify-center px-6 py-16 text-center">
-          <div className="h-14 w-14 rounded-full bg-neutral-100 flex items-center justify-center mb-4">
-            <svg className="h-7 w-7 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-            </svg>
+          <div className="h-14 w-14 rounded-[6px] bg-muted flex items-center justify-center mb-4">
+            <ClipboardCheck className="h-7 w-7 text-muted-foreground" />
           </div>
-          <p className="text-sm font-medium text-neutral-700">No completed shifts yet</p>
-          <p className="text-xs text-neutral-400 mt-1">
+          <p className="font-heading text-lg text-foreground">NO SHIFTS YET</p>
+          <p className="text-xs text-muted-foreground mt-1">
             Closed shifts will appear here
           </p>
         </div>
       ) : (
         <div className="flex-1">
-          <div className="bg-white border-y border-neutral-200 divide-y divide-neutral-100">
+          <div className="bg-card border-y border-border">
             {shifts.map((shift) => (
               <ShiftRow
                 key={shift.id}
@@ -194,12 +178,11 @@ export function HistoryPage() {
             ))}
           </div>
 
-          {/* Load more */}
           {hasMore && (
             <div className="px-4 py-4">
               <Button
                 variant="outline"
-                className="w-full"
+                className="w-full rounded-[4px] border-border"
                 onClick={handleLoadMore}
                 disabled={loadingMore}
               >
@@ -216,7 +199,7 @@ export function HistoryPage() {
           )}
 
           {!hasMore && shifts.length > 0 && (
-            <p className="text-center text-xs text-neutral-400 py-4">
+            <p className="text-center text-xs text-muted-foreground py-4">
               All shifts loaded
             </p>
           )}

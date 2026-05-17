@@ -53,11 +53,11 @@ export function LocationSwitcher() {
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-1 text-sm font-semibold text-neutral-900 truncate max-w-[200px]"
+        className="flex items-center gap-1 text-sm font-semibold text-foreground truncate max-w-[200px]"
       >
         <span className="truncate">{activeLocation.name || "Unnamed"}</span>
         <svg
-          className={`h-4 w-4 text-neutral-400 transition-transform ${open ? "rotate-180" : ""}`}
+          className={`h-4 w-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -68,26 +68,26 @@ export function LocationSwitcher() {
       </button>
 
       {open && (
-        <div className="absolute top-full left-0 mt-1 w-64 rounded-xl border border-neutral-200 bg-white shadow-lg z-50 overflow-hidden">
+        <div className="absolute top-full left-0 mt-1 w-64 rounded-[6px] border border-border bg-card shadow-lg z-50 overflow-hidden">
           {locations.map((loc) => (
             <button
               key={loc.id}
               type="button"
               onClick={() => handleLocationClick(loc.id)}
-              className={`w-full text-left px-4 py-3 flex items-center justify-between hover:bg-neutral-50 transition-colors ${
-                loc.id === activeLocation.id ? "bg-teal-50" : ""
+              className={`w-full text-left px-4 py-3 flex items-center justify-between hover:bg-background transition-colors ${
+                loc.id === activeLocation.id ? "bg-primary/5" : ""
               }`}
             >
               <div className="flex flex-col gap-0.5">
-                <span className="text-sm font-medium text-neutral-900">
+                <span className="text-sm font-medium text-foreground">
                   {loc.name || "Unnamed"}
                 </span>
-                <span className="text-xs px-1.5 py-0.5 rounded-full bg-neutral-100 text-neutral-600">
+                <span className="text-xs px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground">
                   {KITCHEN_TYPE_LABELS[loc.type] ?? loc.type}
                 </span>
               </div>
               {loc.id === activeLocation.id && (
-                <svg className="h-4 w-4 text-teal-600 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <svg className="h-4 w-4 text-primary shrink-0" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                 </svg>
               )}
@@ -101,9 +101,9 @@ export function LocationSwitcher() {
         const target = locations.find(l => l.id === pendingSwitchId)
         return (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-            <div className="bg-white rounded-xl p-6 max-w-sm w-full space-y-4">
-              <h2 className="text-base font-semibold text-neutral-900">Switch location?</h2>
-              <p className="text-sm text-neutral-600">
+            <div className="bg-card rounded-[6px] p-6 max-w-sm w-full space-y-4">
+              <h2 className="text-base font-semibold text-foreground">Switch location?</h2>
+              <p className="text-sm text-muted-foreground">
                 {activeLocation.activeShiftId
                   ? <>You have an active shift at <strong>{activeLocation.name || "current location"}</strong>. The shift will stay open.</>
                   : <>You have pending photo uploads at <strong>{activeLocation.name || "current location"}</strong>.</>
@@ -114,7 +114,7 @@ export function LocationSwitcher() {
                 <button
                   type="button"
                   onClick={() => setPendingSwitchId(null)}
-                  className="flex-1 px-4 py-2 text-sm font-medium rounded-lg border border-neutral-300 text-neutral-700 hover:bg-neutral-50"
+                  className="flex-1 px-4 py-2 text-sm font-medium rounded-lg border border-neutral-300 text-foreground hover:bg-background"
                 >
                   Cancel
                 </button>
@@ -124,7 +124,7 @@ export function LocationSwitcher() {
                     await switchLocation(pendingSwitchId)
                     setPendingSwitchId(null)
                   }}
-                  className="flex-1 px-4 py-2 text-sm font-medium rounded-lg bg-teal-600 text-white hover:bg-teal-700"
+                  className="flex-1 px-4 py-2 text-sm font-medium rounded-lg bg-primary text-white hover:bg-teal-700"
                 >
                   Switch Anyway
                 </button>

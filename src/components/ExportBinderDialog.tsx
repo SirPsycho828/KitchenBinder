@@ -129,7 +129,7 @@ export function ExportBinderDialog({ open, onClose, locationId }: ExportBinderDi
                 <div className="space-y-1.5">
                   <label
                     htmlFor="binder-start-date"
-                    className="text-sm font-medium text-neutral-700"
+                    className="text-sm font-medium text-foreground"
                   >
                     Start Date
                   </label>
@@ -141,14 +141,14 @@ export function ExportBinderDialog({ open, onClose, locationId }: ExportBinderDi
                       setStartDate(e.target.value)
                       setValidationError(null)
                     }}
-                    className="w-full rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                    className="w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
                   />
                 </div>
 
                 <div className="space-y-1.5">
                   <label
                     htmlFor="binder-end-date"
-                    className="text-sm font-medium text-neutral-700"
+                    className="text-sm font-medium text-foreground"
                   >
                     End Date
                   </label>
@@ -160,7 +160,7 @@ export function ExportBinderDialog({ open, onClose, locationId }: ExportBinderDi
                       setEndDate(e.target.value)
                       setValidationError(null)
                     }}
-                    className="w-full rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                    className="w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
                   />
                 </div>
 
@@ -192,7 +192,7 @@ export function ExportBinderDialog({ open, onClose, locationId }: ExportBinderDi
           {exportState === "loading" && (
             <div className="flex flex-col items-center justify-center gap-3 py-6">
               <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full" />
-              <p className="text-sm text-neutral-600 text-center">
+              <p className="text-sm text-muted-foreground text-center">
                 Building your binder… This may take a minute.
               </p>
             </div>

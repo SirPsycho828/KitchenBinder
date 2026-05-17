@@ -88,7 +88,7 @@ export function ActiveShiftView({
     <div className="flex-1 flex flex-col">
       {/* Read-only banner */}
       {readOnly && closedDate && (
-        <div className="bg-neutral-100 px-4 py-2 text-center text-sm text-neutral-600">
+        <div className="bg-muted px-4 py-2 text-center text-sm text-muted-foreground">
           Shift closed {closedDate}
         </div>
       )}
@@ -97,11 +97,11 @@ export function ActiveShiftView({
       <div className="px-4 pt-4 pb-2">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-lg font-semibold text-neutral-900">
+            <h1 className="text-lg font-semibold text-foreground">
               {shift.templateSnapshot.name}
             </h1>
             {!readOnly && (
-              <p className="text-sm text-neutral-500 mt-0.5">{elapsed}</p>
+              <p className="text-sm text-muted-foreground mt-0.5">{elapsed}</p>
             )}
           </div>
           {!readOnly && onCloseShift && (
@@ -114,7 +114,7 @@ export function ActiveShiftView({
         {/* Progress bar */}
         <div className="mt-3">
           <div className="flex items-center justify-between mb-1">
-            <span className="text-xs text-neutral-500">
+            <span className="text-xs text-muted-foreground">
               {completedItems}/{totalItems} completed
             </span>
             {completedItems === totalItems && totalItems > 0 && (
@@ -145,10 +145,10 @@ export function ActiveShiftView({
             <div key={section.type}>
               {/* Section header */}
               <div className="px-4 pt-4 pb-2 flex items-center gap-2">
-                <h2 className="text-sm font-semibold text-neutral-600 uppercase tracking-wide">
+                <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
                   {section.label}
                 </h2>
-                <span className="text-xs text-neutral-400">
+                <span className="text-xs text-muted-foreground">
                   ({sectionCompleted}/{sectionTotal})
                 </span>
                 {allDone && (

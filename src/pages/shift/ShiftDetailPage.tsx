@@ -116,7 +116,7 @@ export function ShiftDetailPage() {
   if (error || !shift) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center px-6 text-center gap-4">
-        <p className="text-sm text-neutral-600">{error ?? "Shift not found."}</p>
+        <p className="text-sm text-muted-foreground">{error ?? "Shift not found."}</p>
         <button
           type="button"
           onClick={() => navigate("/history")}
@@ -149,7 +149,7 @@ export function ShiftDetailPage() {
         <button
           type="button"
           onClick={() => navigate("/history")}
-          className="text-neutral-500 hover:text-neutral-700 transition-colors p-1 -ml-1"
+          className="text-muted-foreground hover:text-foreground transition-colors p-1 -ml-1"
           aria-label="Back to History"
         >
           <svg
@@ -166,7 +166,7 @@ export function ShiftDetailPage() {
             <path d="M15 18l-6-6 6-6" />
           </svg>
         </button>
-        <h1 className="flex-1 text-lg font-semibold text-neutral-900 truncate">
+        <h1 className="flex-1 text-lg font-semibold text-foreground truncate">
           {shift.templateSnapshot.name}
         </h1>
         {isOwner && (
@@ -183,17 +183,17 @@ export function ShiftDetailPage() {
 
       {/* Closed banner */}
       {closedDateStr && (
-        <div className="bg-neutral-100 px-4 py-2 text-center text-sm text-neutral-600">
+        <div className="bg-muted px-4 py-2 text-center text-sm text-muted-foreground">
           Shift closed {closedDateStr}
         </div>
       )}
 
       {/* Summary stats bar */}
-      <div className="flex items-center gap-4 px-4 py-3 border-b border-neutral-100 bg-white">
+      <div className="flex items-center gap-4 px-4 py-3 border-b border-border bg-card">
         {/* Completed */}
         <div className="flex items-center gap-1.5">
           <svg
-            className={cn("h-4 w-4", completed === total && total > 0 ? "text-green-500" : "text-neutral-400")}
+            className={cn("h-4 w-4", completed === total && total > 0 ? "text-green-500" : "text-muted-foreground")}
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -203,17 +203,17 @@ export function ShiftDetailPage() {
           </svg>
           <span className={cn(
             "text-sm font-medium",
-            completed === total && total > 0 ? "text-green-600" : "text-neutral-700"
+            completed === total && total > 0 ? "text-green-600" : "text-foreground"
           )}>
             {completed}/{total}
           </span>
-          <span className="text-xs text-neutral-400">done</span>
+          <span className="text-xs text-muted-foreground">done</span>
         </div>
 
         {/* Flagged */}
         <div className="flex items-center gap-1.5">
           <svg
-            className={cn("h-4 w-4", flagged > 0 ? "text-amber-500" : "text-neutral-300")}
+            className={cn("h-4 w-4", flagged > 0 ? "text-amber-500" : "text-muted-foreground")}
             fill="currentColor"
             viewBox="0 0 20 20"
           >
@@ -221,17 +221,17 @@ export function ShiftDetailPage() {
           </svg>
           <span className={cn(
             "text-sm font-medium",
-            flagged > 0 ? "text-amber-600" : "text-neutral-400"
+            flagged > 0 ? "text-amber-600" : "text-muted-foreground"
           )}>
             {flagged}
           </span>
-          <span className="text-xs text-neutral-400">flagged</span>
+          <span className="text-xs text-muted-foreground">flagged</span>
         </div>
 
         {/* Photos */}
         <div className="flex items-center gap-1.5">
           <svg
-            className={cn("h-4 w-4", photos > 0 ? "text-neutral-500" : "text-neutral-300")}
+            className={cn("h-4 w-4", photos > 0 ? "text-muted-foreground" : "text-muted-foreground")}
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -242,21 +242,21 @@ export function ShiftDetailPage() {
           </svg>
           <span className={cn(
             "text-sm font-medium",
-            photos > 0 ? "text-neutral-700" : "text-neutral-400"
+            photos > 0 ? "text-foreground" : "text-muted-foreground"
           )}>
             {photos}
           </span>
-          <span className="text-xs text-neutral-400">photos</span>
+          <span className="text-xs text-muted-foreground">photos</span>
         </div>
       </div>
 
       {/* Export PDF */}
-      <div className="px-4 py-3 border-b border-neutral-100">
+      <div className="px-4 py-3 border-b border-border">
         {exportState === "idle" && (
           <button
             type="button"
             onClick={handleExportPDF}
-            className="w-full rounded-lg border border-neutral-200 px-4 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50 transition-colors"
+            className="w-full rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-foreground hover:bg-background transition-colors"
           >
             Export PDF
           </button>
@@ -265,7 +265,7 @@ export function ShiftDetailPage() {
         {exportState === "loading" && (
           <div className="flex items-center justify-center gap-2 py-2">
             <span className="animate-spin h-4 w-4 border-2 border-primary border-t-transparent rounded-full" />
-            <span className="text-sm text-neutral-600">Building your report…</span>
+            <span className="text-sm text-muted-foreground">Building your report…</span>
           </div>
         )}
 
@@ -286,7 +286,7 @@ export function ShiftDetailPage() {
                   navigator.clipboard.writeText(exportUrl)
                   toast.success("Link copied. Valid for 1 hour.")
                 }}
-                className="flex-1 rounded-lg border border-neutral-200 px-4 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50 transition-colors"
+                className="flex-1 rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-foreground hover:bg-background transition-colors"
               >
                 Copy Link
               </button>
@@ -305,7 +305,7 @@ export function ShiftDetailPage() {
                 setExportState("idle")
                 setExportError(null)
               }}
-              className="w-full rounded-lg border border-neutral-200 px-4 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50 transition-colors"
+              className="w-full rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-foreground hover:bg-background transition-colors"
             >
               Try Again
             </button>
@@ -317,7 +317,7 @@ export function ShiftDetailPage() {
       <div className="flex-1 overflow-y-auto pb-8">
         {grouped.length === 0 ? (
           <div className="flex items-center justify-center py-12">
-            <p className="text-sm text-neutral-400">No log entries in this shift.</p>
+            <p className="text-sm text-muted-foreground">No log entries in this shift.</p>
           </div>
         ) : (
           grouped.map((section) => {
@@ -329,10 +329,10 @@ export function ShiftDetailPage() {
               <div key={section.type}>
                 {/* Section header */}
                 <div className="px-4 pt-4 pb-2 flex items-center gap-2">
-                  <h2 className="text-sm font-semibold text-neutral-600 uppercase tracking-wide">
+                  <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
                     {section.label}
                   </h2>
-                  <span className="text-xs text-neutral-400">
+                  <span className="text-xs text-muted-foreground">
                     ({sectionCompleted}/{sectionTotal})
                   </span>
                   {allDone && (
@@ -376,11 +376,11 @@ export function ShiftDetailPage() {
       {/* Delete confirmation dialog */}
       {showDeleteConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
-          <div className="bg-white rounded-2xl p-6 max-w-sm w-full shadow-xl">
-            <h2 className="text-base font-semibold text-neutral-900 mb-2">
+          <div className="bg-card rounded-2xl p-6 max-w-sm w-full shadow-xl">
+            <h2 className="text-base font-semibold text-foreground mb-2">
               Delete this shift?
             </h2>
-            <p className="text-sm text-neutral-600 mb-6">
+            <p className="text-sm text-muted-foreground mb-6">
               All log entries and photos for this shift will be permanently deleted.
               This action cannot be undone.
             </p>
@@ -389,7 +389,7 @@ export function ShiftDetailPage() {
                 type="button"
                 onClick={() => setShowDeleteConfirm(false)}
                 disabled={deleting}
-                className="flex-1 rounded-lg border border-neutral-200 px-4 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50 transition-colors disabled:opacity-50"
+                className="flex-1 rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-foreground hover:bg-background transition-colors disabled:opacity-50"
               >
                 Cancel
               </button>

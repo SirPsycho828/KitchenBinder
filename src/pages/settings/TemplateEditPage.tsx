@@ -190,7 +190,7 @@ export function TemplateEditPage() {
             <button
               type="button"
               onClick={() => navigate("/settings/templates")}
-              className="text-neutral-500 hover:text-neutral-700 transition-colors p-1 -ml-1"
+              className="text-muted-foreground hover:text-foreground transition-colors p-1 -ml-1"
               aria-label="Back to Templates"
             >
               <svg
@@ -207,7 +207,7 @@ export function TemplateEditPage() {
                 <path d="M15 18l-6-6 6-6" />
               </svg>
             </button>
-            <h1 className="text-xl font-semibold text-neutral-900">
+            <h1 className="text-xl font-semibold text-foreground">
               {isNew ? "New Template" : "Edit Template"}
             </h1>
           </div>
@@ -232,14 +232,14 @@ export function TemplateEditPage() {
 
         {/* Items list */}
         <section>
-          <h2 className="text-xs font-semibold text-neutral-500 uppercase tracking-wide mb-2">
+          <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
             Items ({items.length})
           </h2>
           <div className="space-y-3">
             {items.map((item, index) => (
               <div
                 key={index}
-                className="rounded-xl border border-neutral-200 bg-white p-4 space-y-3"
+                className="rounded-[6px] border border-border bg-card p-4 space-y-3"
               >
                 {/* Item header: reorder + label + delete */}
                 <div className="flex items-start gap-2">
@@ -249,7 +249,7 @@ export function TemplateEditPage() {
                       type="button"
                       onClick={() => moveItem(index, "up")}
                       disabled={index === 0}
-                      className="text-neutral-400 hover:text-neutral-700 disabled:opacity-30 transition-colors text-xs leading-none"
+                      className="text-muted-foreground hover:text-foreground disabled:opacity-30 transition-colors text-xs leading-none"
                       aria-label="Move up"
                     >
                       <svg
@@ -270,7 +270,7 @@ export function TemplateEditPage() {
                       type="button"
                       onClick={() => moveItem(index, "down")}
                       disabled={index === items.length - 1}
-                      className="text-neutral-400 hover:text-neutral-700 disabled:opacity-30 transition-colors text-xs leading-none"
+                      className="text-muted-foreground hover:text-foreground disabled:opacity-30 transition-colors text-xs leading-none"
                       aria-label="Move down"
                     >
                       <svg
@@ -304,7 +304,7 @@ export function TemplateEditPage() {
                     type="button"
                     onClick={() => removeItem(index)}
                     disabled={items.length <= 1}
-                    className="text-neutral-400 hover:text-red-500 disabled:opacity-30 transition-colors shrink-0 pt-2"
+                    className="text-muted-foreground hover:text-red-500 disabled:opacity-30 transition-colors shrink-0 pt-2"
                     aria-label="Remove item"
                   >
                     <svg
@@ -326,8 +326,8 @@ export function TemplateEditPage() {
 
                 {/* Type segmented control */}
                 <div className="flex flex-col gap-1.5">
-                  <span className="text-xs font-medium text-neutral-600">Type</span>
-                  <div className="flex rounded-md overflow-hidden border border-neutral-200">
+                  <span className="text-xs font-medium text-muted-foreground">Type</span>
+                  <div className="flex rounded-md overflow-hidden border border-border">
                     {TYPE_OPTIONS.map((opt) => (
                       <button
                         key={opt.value}
@@ -336,7 +336,7 @@ export function TemplateEditPage() {
                         className={`flex-1 px-3 py-1.5 text-xs font-medium transition-colors ${
                           item.type === opt.value
                             ? "bg-primary text-white"
-                            : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200"
+                            : "bg-muted text-foreground hover:bg-neutral-200"
                         }`}
                       >
                         {opt.label}
@@ -358,21 +358,21 @@ export function TemplateEditPage() {
                     aria-label="Required"
                   >
                     <span
-                      className={`pointer-events-none block h-4 w-4 rounded-full bg-white shadow-sm ring-0 transition-transform ${
+                      className={`pointer-events-none block h-4 w-4 rounded-full bg-card shadow-sm ring-0 transition-transform ${
                         item.required ? "translate-x-4" : "translate-x-0"
                       }`}
                     />
                   </button>
-                  <span className="text-xs text-neutral-600">Required</span>
+                  <span className="text-xs text-muted-foreground">Required</span>
                 </div>
 
                 {/* Temperature-specific fields */}
                 {item.type === "temperature" && (
-                  <div className="space-y-3 pt-1 border-t border-neutral-100">
+                  <div className="space-y-3 pt-1 border-t border-border">
                     {/* Unit selector */}
                     <div className="flex flex-col gap-1.5 pt-3">
-                      <span className="text-xs font-medium text-neutral-600">Unit</span>
-                      <div className="flex rounded-md overflow-hidden border border-neutral-200 w-fit">
+                      <span className="text-xs font-medium text-muted-foreground">Unit</span>
+                      <div className="flex rounded-md overflow-hidden border border-border w-fit">
                         {UNIT_OPTIONS.map((opt) => (
                           <button
                             key={opt.value}
@@ -381,7 +381,7 @@ export function TemplateEditPage() {
                             className={`px-4 py-1.5 text-xs font-medium transition-colors ${
                               item.unit === opt.value
                                 ? "bg-primary text-white"
-                                : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200"
+                                : "bg-muted text-foreground hover:bg-neutral-200"
                             }`}
                           >
                             {opt.label}
@@ -393,7 +393,7 @@ export function TemplateEditPage() {
                     {/* Min/Max */}
                     <div className="flex gap-3">
                       <div className="flex flex-col gap-1.5 flex-1">
-                        <label className="text-xs font-medium text-neutral-600">
+                        <label className="text-xs font-medium text-muted-foreground">
                           Min
                         </label>
                         <Input
@@ -408,7 +408,7 @@ export function TemplateEditPage() {
                         />
                       </div>
                       <div className="flex flex-col gap-1.5 flex-1">
-                        <label className="text-xs font-medium text-neutral-600">
+                        <label className="text-xs font-medium text-muted-foreground">
                           Max
                         </label>
                         <Input
@@ -442,7 +442,7 @@ export function TemplateEditPage() {
 
         {/* Deactivate button (existing templates only) */}
         {!isNew && (
-          <div className="pt-4 border-t border-neutral-200">
+          <div className="pt-4 border-t border-border">
             <Button
               variant="destructive"
               className="w-full"

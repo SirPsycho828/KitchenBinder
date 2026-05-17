@@ -102,7 +102,7 @@ export function StaffPage() {
           <button
             type="button"
             onClick={() => navigate("/settings")}
-            className="text-neutral-500 hover:text-neutral-700 transition-colors p-1 -ml-1"
+            className="text-muted-foreground hover:text-foreground transition-colors p-1 -ml-1"
             aria-label="Back to Settings"
           >
             <svg
@@ -119,13 +119,13 @@ export function StaffPage() {
               <path d="M15 18l-6-6 6-6" />
             </svg>
           </button>
-          <h1 className="text-xl font-semibold text-neutral-900">Staff</h1>
+          <h1 className="text-xl font-semibold text-foreground">Staff</h1>
         </div>
 
         {/* Invite button */}
         <div>
           {atCapacity ? (
-            <p className="text-sm text-neutral-500 text-center py-2">
+            <p className="text-sm text-muted-foreground text-center py-2">
               Maximum 20 team members reached
             </p>
           ) : (
@@ -140,21 +140,21 @@ export function StaffPage() {
 
         {/* Active Staff section */}
         <section>
-          <h2 className="text-xs font-semibold text-neutral-500 uppercase tracking-wide mb-2">
+          <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
             Active ({staff.length})
           </h2>
-          <div className="rounded-xl border border-neutral-200 bg-white overflow-hidden divide-y divide-neutral-200">
+          <div className="rounded-[6px] border border-border bg-card overflow-hidden divide-y divide-border">
             {staff.map((member) => (
               <div key={member.id} className="flex items-center gap-3 p-4">
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-neutral-900 truncate">
+                  <p className="text-sm font-medium text-foreground truncate">
                     {member.displayName ? (
                       member.displayName
                     ) : (
-                      <span className="text-neutral-400">No name</span>
+                      <span className="text-muted-foreground">No name</span>
                     )}
                   </p>
-                  <p className="text-xs text-neutral-500 mt-0.5">
+                  <p className="text-xs text-muted-foreground mt-0.5">
                     {formatPhone(member.phone)}
                   </p>
                 </div>
@@ -162,7 +162,7 @@ export function StaffPage() {
                 <Badge
                   className={
                     member.role === "owner"
-                      ? "bg-teal-600 text-white border-transparent hover:bg-teal-600 shrink-0"
+                      ? "bg-primary text-white border-transparent hover:bg-primary shrink-0"
                       : "bg-neutral-600 text-white border-transparent hover:bg-neutral-600 shrink-0"
                   }
                 >
@@ -187,17 +187,17 @@ export function StaffPage() {
         {/* Pending Invites section */}
         {invites.length > 0 && (
           <section>
-            <h2 className="text-xs font-semibold text-neutral-500 uppercase tracking-wide mb-2">
+            <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
               Pending Invites ({invites.length})
             </h2>
-            <div className="rounded-xl border border-neutral-200 bg-white overflow-hidden divide-y divide-neutral-200">
+            <div className="rounded-[6px] border border-border bg-card overflow-hidden divide-y divide-border">
               {invites.map((invite) => (
                 <div key={invite.id} className="flex items-center gap-3 p-4">
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-neutral-900 truncate">
+                    <p className="text-sm font-medium text-foreground truncate">
                       {invite.displayName}
                     </p>
-                    <p className="text-xs text-neutral-500 mt-0.5">
+                    <p className="text-xs text-muted-foreground mt-0.5">
                       {formatPhone(invite.phone)}
                     </p>
                   </div>
@@ -209,7 +209,7 @@ export function StaffPage() {
                   <button
                     type="button"
                     onClick={() => handleCancelInvite(invite)}
-                    className="text-sm text-neutral-500 hover:text-neutral-700 transition-colors shrink-0 ml-1"
+                    className="text-sm text-muted-foreground hover:text-foreground transition-colors shrink-0 ml-1"
                   >
                     Cancel
                   </button>

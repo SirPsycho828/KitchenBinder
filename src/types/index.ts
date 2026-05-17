@@ -4,6 +4,7 @@ import { Timestamp } from "firebase/firestore"
 export interface User {
   id: string
   phone: string
+  email: string
   displayName: string
   role: "owner" | "staff"
   locationIds: string[]

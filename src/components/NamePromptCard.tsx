@@ -44,13 +44,13 @@ export function NamePromptCard() {
         <div className="flex items-start justify-between">
           <div>
             <p className="font-medium text-sm">Name your kitchen</p>
-            <p className="text-xs text-neutral-500">
+            <p className="text-xs text-muted-foreground">
               Add a name so your team knows which location this is.
             </p>
           </div>
           <button
             onClick={handleDismiss}
-            className="text-neutral-400 hover:text-neutral-600 text-lg leading-none"
+            className="text-muted-foreground hover:text-muted-foreground text-lg leading-none"
             aria-label="Dismiss"
           >
             &times;

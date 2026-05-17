@@ -18,21 +18,30 @@ export function BottomNav() {
   )
 
   return (
-    <nav className="h-16 flex items-stretch bg-white border-t border-neutral-200 shrink-0">
+    <nav className="h-16 flex items-stretch bg-cast-iron border-t border-white/10 shrink-0 pb-[env(safe-area-inset-bottom)]">
       {visibleTabs.map((tab) => (
         <NavLink
           key={tab.to}
           to={tab.to}
           className={({ isActive }) =>
-            `flex-1 flex flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors ${
+            `flex-1 flex flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors duration-150 ${
               isActive
                 ? "text-primary"
-                : "text-neutral-400 hover:text-neutral-600"
+                : "text-cast-iron-foreground/40 hover:text-cast-iron-foreground/70"
             }`
           }
         >
-          <tab.icon className="h-5 w-5" />
-          <span>{tab.label}</span>
+          {({ isActive }) => (
+            <>
+              <div className="relative">
+                <tab.icon className="h-5 w-5" />
+                {isActive && (
+                  <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-primary rounded-full" />
+                )}
+              </div>
+              <span className="mt-1">{tab.label}</span>
+            </>
+          )}
         </NavLink>
       ))}
     </nav>

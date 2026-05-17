@@ -107,7 +107,7 @@ export function InviteStaffDialog({
         <form onSubmit={handleSubmit} className="space-y-4 pt-2">
           {/* Name field */}
           <div className="space-y-1.5">
-            <label htmlFor="invite-name" className="text-sm font-medium text-neutral-700">
+            <label htmlFor="invite-name" className="text-sm font-medium text-foreground">
               Name <span className="text-destructive">*</span>
             </label>
             <Input
@@ -127,11 +127,11 @@ export function InviteStaffDialog({
 
           {/* Phone field */}
           <div className="space-y-1.5">
-            <label htmlFor="invite-phone" className="text-sm font-medium text-neutral-700">
+            <label htmlFor="invite-phone" className="text-sm font-medium text-foreground">
               Phone <span className="text-destructive">*</span>
             </label>
             <div className="flex items-center gap-2">
-              <span className="text-sm text-neutral-500 font-medium shrink-0">+1</span>
+              <span className="text-sm text-muted-foreground font-medium shrink-0">+1</span>
               <Input
                 id="invite-phone"
                 type="tel"

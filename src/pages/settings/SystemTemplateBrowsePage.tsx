@@ -73,7 +73,7 @@ export function SystemTemplateBrowsePage() {
           <button
             type="button"
             onClick={() => navigate("/settings/templates")}
-            className="text-neutral-500 hover:text-neutral-700 transition-colors p-1 -ml-1"
+            className="text-muted-foreground hover:text-foreground transition-colors p-1 -ml-1"
             aria-label="Back to Templates"
           >
             <svg
@@ -90,13 +90,13 @@ export function SystemTemplateBrowsePage() {
               <path d="M15 18l-6-6 6-6" />
             </svg>
           </button>
-          <h1 className="text-xl font-semibold text-neutral-900">City Templates</h1>
+          <h1 className="text-xl font-semibold text-foreground">City Templates</h1>
         </div>
 
         {/* Template list */}
         {templates.length === 0 ? (
-          <div className="rounded-xl border border-neutral-200 bg-white p-4">
-            <p className="text-sm text-neutral-500 text-center">
+          <div className="rounded-[6px] border border-border bg-card p-4">
+            <p className="text-sm text-muted-foreground text-center">
               No system templates available for your city and kitchen type.
             </p>
           </div>
@@ -109,7 +109,7 @@ export function SystemTemplateBrowsePage() {
               return (
                 <div
                   key={template.id}
-                  className="rounded-xl border border-neutral-200 bg-white overflow-hidden"
+                  className="rounded-[6px] border border-border bg-card overflow-hidden"
                 >
                   {/* Template header row */}
                   <button
@@ -117,30 +117,30 @@ export function SystemTemplateBrowsePage() {
                     onClick={() =>
                       setExpandedId(isExpanded ? null : template.id)
                     }
-                    className="flex items-center justify-between w-full px-4 py-4 hover:bg-neutral-50 active:bg-neutral-100 transition-colors text-left"
+                    className="flex items-center justify-between w-full px-4 py-4 hover:bg-background active:bg-muted transition-colors text-left"
                   >
                     <div className="flex flex-col gap-1 min-w-0">
-                      <span className="text-sm font-medium text-neutral-900 truncate">
+                      <span className="text-sm font-medium text-foreground truncate">
                         {template.name}
                       </span>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs text-neutral-500">
+                        <span className="text-xs text-muted-foreground">
                           {template.items.length}{" "}
                           {template.items.length === 1 ? "item" : "items"}
                         </span>
                         {template.cityCode ? (
-                          <Badge className="bg-teal-600 text-white border-transparent hover:bg-teal-600 text-[10px] px-1.5 py-0">
+                          <Badge className="bg-primary text-white border-transparent hover:bg-primary text-[10px] px-1.5 py-0">
                             {template.cityCode.toUpperCase()}
                           </Badge>
                         ) : (
-                          <Badge className="bg-neutral-500 text-white border-transparent hover:bg-neutral-500 text-[10px] px-1.5 py-0">
+                          <Badge className="bg-background0 text-white border-transparent hover:bg-background0 text-[10px] px-1.5 py-0">
                             Universal
                           </Badge>
                         )}
                       </div>
                     </div>
                     <span
-                      className={`text-neutral-400 text-lg leading-none ml-3 shrink-0 transition-transform ${
+                      className={`text-muted-foreground text-lg leading-none ml-3 shrink-0 transition-transform ${
                         isExpanded ? "rotate-90" : ""
                       }`}
                     >
@@ -150,24 +150,24 @@ export function SystemTemplateBrowsePage() {
 
                   {/* Expanded preview */}
                   {isExpanded && (
-                    <div className="border-t border-neutral-200 px-4 py-3 space-y-3">
+                    <div className="border-t border-border px-4 py-3 space-y-3">
                       <ul className="space-y-1.5">
                         {[...template.items]
                           .sort((a, b) => a.sortOrder - b.sortOrder)
                           .map((item, i) => (
                             <li key={i} className="flex items-start gap-2 text-sm">
-                              <span className="text-neutral-400 shrink-0 mt-0.5">
+                              <span className="text-muted-foreground shrink-0 mt-0.5">
                                 {item.type === "temperature"
                                   ? "T"
                                   : item.type === "cleaning"
                                     ? "C"
                                     : "V"}
                               </span>
-                              <span className="text-neutral-700">
+                              <span className="text-foreground">
                                 {item.label}
                                 {item.type === "temperature" &&
                                   (item.minValue != null || item.maxValue != null) && (
-                                    <span className="text-neutral-400 ml-1">
+                                    <span className="text-muted-foreground ml-1">
                                       ({item.minValue ?? "..."}&ndash;
                                       {item.maxValue ?? "..."}
                                       &deg;{item.unit ?? "F"})

@@ -58,12 +58,12 @@ export function PhotoThumbnail({
     <button
       type="button"
       onClick={onTap}
-      className="h-16 w-16 rounded-lg border border-neutral-200 overflow-hidden flex-shrink-0 flex items-center justify-center bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-primary"
+      className="h-16 w-16 rounded-lg border border-border overflow-hidden flex-shrink-0 flex items-center justify-center bg-muted focus:outline-none focus:ring-2 focus:ring-primary"
       aria-label="View photo"
     >
       {loading ? (
         <svg
-          className="h-5 w-5 animate-spin text-neutral-400"
+          className="h-5 w-5 animate-spin text-muted-foreground"
           fill="none"
           viewBox="0 0 24 24"
         >

@@ -106,8 +106,8 @@ export function PhotoCapture({
           if (!disabled && !uploading) setMenuOpen((v) => !v)
         }}
         className={cn(
-          "relative flex items-center gap-1 text-neutral-400 transition-colors",
-          !disabled && !uploading && "hover:text-neutral-600",
+          "relative flex items-center gap-1 text-muted-foreground transition-colors",
+          !disabled && !uploading && "hover:text-muted-foreground",
           (disabled || uploading) && "opacity-40 cursor-not-allowed"
         )}
         aria-label="Add photo"
@@ -168,17 +168,17 @@ export function PhotoCapture({
             className="fixed inset-0 z-10"
             onClick={() => setMenuOpen(false)}
           />
-          <div className="absolute right-0 bottom-full mb-1 z-20 bg-white rounded-lg shadow-lg border border-neutral-200 overflow-hidden min-w-[160px]">
+          <div className="absolute right-0 bottom-full mb-1 z-20 bg-card rounded-lg shadow-lg border border-border overflow-hidden min-w-[160px]">
             <button
               type="button"
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-neutral-700 hover:bg-neutral-50 transition-colors"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-foreground hover:bg-background transition-colors"
               onClick={() => {
                 setMenuOpen(false)
                 cameraInputRef.current?.click()
               }}
             >
               <svg
-                className="h-4 w-4 text-neutral-400"
+                className="h-4 w-4 text-muted-foreground"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -199,14 +199,14 @@ export function PhotoCapture({
             </button>
             <button
               type="button"
-              className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-neutral-700 hover:bg-neutral-50 transition-colors border-t border-neutral-100"
+              className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-foreground hover:bg-background transition-colors border-t border-border"
               onClick={() => {
                 setMenuOpen(false)
                 libraryInputRef.current?.click()
               }}
             >
               <svg
-                className="h-4 w-4 text-neutral-400"
+                className="h-4 w-4 text-muted-foreground"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"

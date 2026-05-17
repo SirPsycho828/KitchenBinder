@@ -29,10 +29,8 @@ export function OnboardingPage() {
   const [selectedTemplateId, setSelectedTemplateId] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
-  // Cache fetched templates so we can grab the selected one at submit time
   const templatesCache = useRef<Template[]>([])
 
-  // Fetch and cache templates when step 3 is reached
   useEffect(() => {
     if (step === 3 && kitchenType && cityCode) {
       getSystemTemplatesForOnboarding(kitchenType, cityCode)
@@ -45,20 +43,17 @@ export function OnboardingPage() {
     }
   }, [step, kitchenType, cityCode])
 
-  // Auth guard: already has user doc => redirect to /shift
   if (!loading && user) {
     return <Navigate to="/shift" replace />
   }
 
-  // Auth guard: not authenticated at all => redirect to /login
   if (!loading && !firebaseUser) {
     return <Navigate to="/login" replace />
   }
 
-  // Still loading auth state
   if (loading) {
     return (
-      <div className="h-dvh flex items-center justify-center">
+      <div className="h-dvh flex items-center justify-center bg-cast-iron">
         <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full" />
       </div>
     )
@@ -79,16 +74,16 @@ export function OnboardingPage() {
     try {
       const uid = auth.currentUser.uid
       const phone = auth.currentUser.phoneNumber ?? ""
+      const email = auth.currentUser.email ?? ""
 
       const batch = writeBatch(db)
 
-      // Pre-generate IDs
       const locationRef = doc(collection(db, "locations"))
       const templateRef = doc(collection(db, "templates"))
 
-      // User document
       batch.set(doc(db, "users", uid), {
         phone,
+        email,
         displayName: "",
         role: "owner",
         locationIds: [locationRef.id],
@@ -97,7 +92,6 @@ export function OnboardingPage() {
         lastActiveAt: serverTimestamp(),
       })
 
-      // Location document
       batch.set(locationRef, {
         ownerId: uid,
         name: "",
@@ -110,7 +104,6 @@ export function OnboardingPage() {
         createdAt: serverTimestamp(),
       })
 
-      // Template document (copy from system template)
       batch.set(templateRef, {
         locationId: locationRef.id,
         name: systemTemplate.name,
@@ -139,49 +132,64 @@ export function OnboardingPage() {
   }
 
   return (
-    <div className="h-dvh flex flex-col max-w-md mx-auto">
-      {/* Step progress indicator */}
-      <div className="flex gap-2 px-6 pt-6">
+    <div className="h-dvh flex flex-col bg-cast-iron">
+      {/* Header */}
+      <div className="pt-12 pb-4 px-6 text-center">
+        <h1 className="font-heading text-3xl text-cast-iron-foreground tracking-wide">
+          SET UP YOUR KITCHEN
+        </h1>
+        <p className="text-cast-iron-foreground/50 text-sm mt-1">
+          Step {step} of 3
+        </p>
+      </div>
+
+      {/* Progress bar */}
+      <div className="flex gap-1.5 px-6 pb-6">
         {[1, 2, 3].map((s) => (
           <div
             key={s}
-            className={`h-1 flex-1 rounded-full transition-colors ${
-              s <= step ? "bg-primary" : "bg-muted"
+            className={`h-1 flex-1 rounded-full transition-colors duration-300 ${
+              s <= step ? "bg-primary" : "bg-white/10"
             }`}
           />
         ))}
       </div>
 
-      {step === 1 && (
-        <KitchenTypeStep
-          value={kitchenType}
-          onChange={setKitchenType}
-          onNext={() => setStep(2)}
-        />
-      )}
+      {/* Content area */}
+      <div className="flex-1 bg-background rounded-t-[12px] overflow-y-auto">
+        <div className="max-w-md mx-auto">
+          {step === 1 && (
+            <KitchenTypeStep
+              value={kitchenType}
+              onChange={setKitchenType}
+              onNext={() => setStep(2)}
+            />
+          )}
 
-      {step === 2 && cityCode !== undefined && (
-        <CityStep
-          value={cityCode}
-          onChange={setCityCode}
-          onNext={() => setStep(3)}
-          onBack={() => setStep(1)}
-        />
-      )}
+          {step === 2 && cityCode !== undefined && (
+            <CityStep
+              value={cityCode}
+              onChange={setCityCode}
+              onNext={() => setStep(3)}
+              onBack={() => setStep(1)}
+            />
+          )}
 
-      {step === 3 && kitchenType && cityCode && (
-        <TemplatePickStep
-          kitchenType={kitchenType}
-          cityCode={cityCode}
-          selectedTemplateId={selectedTemplateId}
-          onSelect={setSelectedTemplateId}
-          onSubmit={handleSubmit}
-          onBack={() => {
-            setSelectedTemplateId(null)
-            setStep(2)
-          }}
-        />
-      )}
+          {step === 3 && kitchenType && cityCode && (
+            <TemplatePickStep
+              kitchenType={kitchenType}
+              cityCode={cityCode}
+              selectedTemplateId={selectedTemplateId}
+              onSelect={setSelectedTemplateId}
+              onSubmit={handleSubmit}
+              onBack={() => {
+                setSelectedTemplateId(null)
+                setStep(2)
+              }}
+            />
+          )}
+        </div>
+      </div>
     </div>
   )
 }

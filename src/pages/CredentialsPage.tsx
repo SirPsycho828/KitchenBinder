@@ -10,6 +10,7 @@ import { getUsersForLocation } from "@/services/users"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import { CredentialFormDialog } from "@/components/CredentialFormDialog"
+import { ShieldCheck, ChevronRight, Plus } from "lucide-react"
 import type { Credential, CredentialType, User } from "@/types"
 
 const CREDENTIAL_LABELS: Record<CredentialType, string> = {
@@ -29,14 +30,14 @@ function StatusBadge({ status }: { status: ReturnType<typeof computeCredentialSt
   return (
     <Badge
       className={cn(
-        "border-transparent shrink-0",
-        status === "valid" && "bg-green-50 text-green-700 hover:bg-green-50",
-        status === "expiring_soon" && "bg-amber-50 text-amber-700 hover:bg-amber-50",
-        status === "expired" && "bg-red-50 text-red-700 hover:bg-red-50"
+        "border-transparent shrink-0 text-[10px] uppercase tracking-wider font-semibold rounded-[2px]",
+        status === "valid" && "bg-success/10 text-success hover:bg-success/10",
+        status === "expiring_soon" && "bg-warning/10 text-warning hover:bg-warning/10",
+        status === "expired" && "bg-destructive/10 text-destructive hover:bg-destructive/10"
       )}
     >
       {status === "valid" && "Valid"}
-      {status === "expiring_soon" && "Expiring Soon"}
+      {status === "expiring_soon" && "Expiring"}
       {status === "expired" && "Expired"}
     </Badge>
   )
@@ -59,27 +60,14 @@ function CredentialRow({
     <button
       type="button"
       onClick={() => onEdit(cred)}
-      className="w-full flex items-center gap-3 p-4 text-left hover:bg-neutral-50 transition-colors"
+      className="w-full flex items-center gap-3 p-4 text-left hover:bg-muted/50 transition-colors"
     >
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium text-neutral-900 truncate">{label}</p>
-        <p className="text-xs text-neutral-500 mt-0.5">{formatExpiry(cred.expiresAt)}</p>
+        <p className="text-sm font-medium text-foreground truncate">{label}</p>
+        <p className="text-xs text-muted-foreground mt-0.5">{formatExpiry(cred.expiresAt)}</p>
       </div>
       <StatusBadge status={status} />
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="text-neutral-400 shrink-0"
-      >
-        <path d="M9 18l6-6-6-6" />
-      </svg>
+      <ChevronRight className="w-4 h-4 text-muted-foreground/40 shrink-0" />
     </button>
   )
 }
@@ -93,7 +81,6 @@ interface PersonSectionProps {
 }
 
 function PersonSection({ person, credentials, isOwner, onAddCredential, onEditCredential }: PersonSectionProps) {
-  // Sort: expired → expiring_soon → valid
   const STATUS_ORDER: Record<string, number> = { expired: 0, expiring_soon: 1, valid: 2 }
   const sorted = [...credentials].sort((a, b) => {
     const sa = computeCredentialStatus(a.expiresAt.toDate())
@@ -104,22 +91,22 @@ function PersonSection({ person, credentials, isOwner, onAddCredential, onEditCr
   return (
     <section>
       <div className="flex items-center justify-between mb-2">
-        <h2 className="text-xs font-semibold text-neutral-500 uppercase tracking-wide">
+        <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
           {person.displayName || "Unnamed"}
         </h2>
         {isOwner && (
           <button
             type="button"
             onClick={() => onAddCredential(person.id)}
-            className="text-xs text-teal-600 hover:text-teal-700 font-medium transition-colors"
+            className="text-xs text-primary hover:text-primary/80 font-semibold transition-colors flex items-center gap-0.5"
           >
-            + Add credential
+            <Plus className="w-3 h-3" /> Add
           </button>
         )}
       </div>
-      <div className="rounded-xl border border-neutral-200 bg-white overflow-hidden divide-y divide-neutral-200">
+      <div className="rounded-[6px] border border-border bg-card overflow-hidden divide-y divide-border">
         {sorted.length === 0 ? (
-          <p className="text-sm text-neutral-400 text-center py-4">No credentials yet</p>
+          <p className="text-sm text-muted-foreground text-center py-4">No credentials yet</p>
         ) : (
           sorted.map((cred) => (
             <CredentialRow
@@ -134,18 +121,11 @@ function PersonSection({ person, credentials, isOwner, onAddCredential, onEditCr
   )
 }
 
-// ---- Owner view ----
-
-function OwnerCredentialsView({
-  locationId,
-}: {
-  locationId: string
-}) {
+function OwnerCredentialsView({ locationId }: { locationId: string }) {
   const [users, setUsers] = useState<User[]>([])
   const [credentials, setCredentials] = useState<Credential[]>([])
   const [loading, setLoading] = useState(true)
 
-  // Dialog state
   const [dialogOpen, setDialogOpen] = useState(false)
   const [dialogTargetUserId, setDialogTargetUserId] = useState("")
   const [dialogCredential, setDialogCredential] = useState<Credential | undefined>(undefined)
@@ -187,15 +167,17 @@ function OwnerCredentialsView({
   if (users.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center px-4">
-        <p className="text-neutral-500 text-sm">No team members yet</p>
-        <p className="text-neutral-400 text-xs mt-1">
-          Add staff from the Settings &rarr; Staff page
+        <div className="h-12 w-12 rounded-[6px] bg-muted flex items-center justify-center mb-3">
+          <ShieldCheck className="h-6 w-6 text-muted-foreground" />
+        </div>
+        <p className="text-muted-foreground text-sm font-medium">No team members yet</p>
+        <p className="text-muted-foreground/70 text-xs mt-1">
+          Add staff from Settings &rarr; Staff
         </p>
       </div>
     )
   }
 
-  // Group credentials by userId
   const credsByUser = new Map<string, Credential[]>()
   for (const user of users) {
     credsByUser.set(user.id, [])
@@ -206,7 +188,6 @@ function OwnerCredentialsView({
     }
   }
 
-  // Sort groups: staff with any expired credentials first
   const STATUS_ORDER: Record<string, number> = { expired: 0, expiring_soon: 1, valid: 2 }
   const sortedUsers = [...users].sort((a, b) => {
     const aCreds = credsByUser.get(a.id) ?? []
@@ -249,13 +230,10 @@ function OwnerCredentialsView({
   )
 }
 
-// ---- Staff view ----
-
 function StaffCredentialsView({ userId, locationId }: { userId: string; locationId: string }) {
   const [credentials, setCredentials] = useState<Credential[]>([])
   const [loading, setLoading] = useState(true)
 
-  // Dialog state
   const [dialogOpen, setDialogOpen] = useState(false)
   const [dialogCredential, setDialogCredential] = useState<Credential | undefined>(undefined)
 
@@ -300,14 +278,14 @@ function StaffCredentialsView({ userId, locationId }: { userId: string; location
         <button
           type="button"
           onClick={handleAddCredential}
-          className="w-full rounded-xl border border-dashed border-neutral-300 py-3 text-sm font-medium text-teal-600 hover:border-teal-400 hover:bg-teal-50/50 transition-colors"
+          className="w-full rounded-[6px] border border-dashed border-border py-3 text-sm font-semibold text-primary hover:border-primary hover:bg-primary/5 transition-colors flex items-center justify-center gap-1"
         >
-          + Add Credential
+          <Plus className="w-4 h-4" /> Add Credential
         </button>
 
-        <div className="rounded-xl border border-neutral-200 bg-white overflow-hidden divide-y divide-neutral-200">
+        <div className="rounded-[6px] border border-border bg-card overflow-hidden divide-y divide-border">
           {sorted.length === 0 ? (
-            <p className="text-sm text-neutral-400 text-center py-4">No credentials yet</p>
+            <p className="text-sm text-muted-foreground text-center py-4">No credentials yet</p>
           ) : (
             sorted.map((cred) => (
               <CredentialRow
@@ -332,8 +310,6 @@ function StaffCredentialsView({ userId, locationId }: { userId: string; location
   )
 }
 
-// ---- Page root ----
-
 export function CredentialsPage() {
   const { user } = useAuth()
   const { activeLocation } = useLocation()
@@ -345,7 +321,7 @@ export function CredentialsPage() {
   return (
     <div className="flex-1 overflow-y-auto">
       <div className="max-w-lg mx-auto p-4 space-y-4">
-        <h1 className="text-xl font-semibold text-neutral-900">Credentials</h1>
+        <h1 className="font-heading text-2xl text-foreground tracking-wide">CREDENTIALS</h1>
 
         {isOwner && activeLocation?.id ? (
           <OwnerCredentialsView locationId={activeLocation.id} />

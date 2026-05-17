@@ -60,7 +60,7 @@ export function TemplateListPage() {
           <button
             type="button"
             onClick={() => navigate("/settings")}
-            className="text-neutral-500 hover:text-neutral-700 transition-colors p-1 -ml-1"
+            className="text-muted-foreground hover:text-foreground transition-colors p-1 -ml-1"
             aria-label="Back to Settings"
           >
             <svg
@@ -77,13 +77,13 @@ export function TemplateListPage() {
               <path d="M15 18l-6-6 6-6" />
             </svg>
           </button>
-          <h1 className="text-xl font-semibold text-neutral-900">Templates</h1>
+          <h1 className="text-xl font-semibold text-foreground">Templates</h1>
         </div>
 
         {/* New Template button */}
         <div>
           {atCapacity ? (
-            <p className="text-sm text-neutral-500 text-center py-2">
+            <p className="text-sm text-muted-foreground text-center py-2">
               Maximum 10 active templates
             </p>
           ) : (
@@ -99,33 +99,33 @@ export function TemplateListPage() {
 
         {/* My Templates section */}
         <section>
-          <h2 className="text-xs font-semibold text-neutral-500 uppercase tracking-wide mb-2">
+          <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
             My Templates ({activeTemplates.length})
           </h2>
           {activeTemplates.length === 0 ? (
-            <div className="rounded-xl border border-neutral-200 bg-white p-4">
-              <p className="text-sm text-neutral-500 text-center">
+            <div className="rounded-[6px] border border-border bg-card p-4">
+              <p className="text-sm text-muted-foreground text-center">
                 No templates yet. Create one or browse city templates below.
               </p>
             </div>
           ) : (
-            <div className="rounded-xl border border-neutral-200 bg-white overflow-hidden divide-y divide-neutral-200">
+            <div className="rounded-[6px] border border-border bg-card overflow-hidden divide-y divide-border">
               {activeTemplates.map((template) => (
                 <button
                   key={template.id}
                   type="button"
                   onClick={() => navigate(`/settings/templates/edit/${template.id}`)}
-                  className="flex items-center justify-between w-full px-4 py-4 hover:bg-neutral-50 active:bg-neutral-100 transition-colors text-left"
+                  className="flex items-center justify-between w-full px-4 py-4 hover:bg-background active:bg-muted transition-colors text-left"
                 >
                   <div className="flex flex-col gap-0.5 min-w-0">
-                    <span className="text-sm font-medium text-neutral-900 truncate">
+                    <span className="text-sm font-medium text-foreground truncate">
                       {template.name}
                     </span>
-                    <span className="text-xs text-neutral-500">
+                    <span className="text-xs text-muted-foreground">
                       {template.items.length} {template.items.length === 1 ? "item" : "items"}
                     </span>
                   </div>
-                  <span className="text-neutral-400 text-lg leading-none ml-3 shrink-0">
+                  <span className="text-muted-foreground text-lg leading-none ml-3 shrink-0">
                     ›
                   </span>
                 </button>
@@ -147,34 +147,34 @@ export function TemplateListPage() {
             aria-label="Show inactive templates"
           >
             <span
-              className={`pointer-events-none block h-4 w-4 rounded-full bg-white shadow-sm ring-0 transition-transform ${
+              className={`pointer-events-none block h-4 w-4 rounded-full bg-card shadow-sm ring-0 transition-transform ${
                 showInactive ? "translate-x-4" : "translate-x-0"
               }`}
             />
           </button>
-          <span className="text-sm text-neutral-600">Show inactive</span>
+          <span className="text-sm text-muted-foreground">Show inactive</span>
         </div>
 
         {/* Inactive templates */}
         {showInactive && inactiveTemplates.length > 0 && (
           <section>
-            <h2 className="text-xs font-semibold text-neutral-500 uppercase tracking-wide mb-2">
+            <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
               Inactive ({inactiveTemplates.length})
             </h2>
-            <div className="rounded-xl border border-neutral-200 bg-white overflow-hidden divide-y divide-neutral-200">
+            <div className="rounded-[6px] border border-border bg-card overflow-hidden divide-y divide-border">
               {inactiveTemplates.map((template) => (
                 <button
                   key={template.id}
                   type="button"
                   onClick={() => navigate(`/settings/templates/edit/${template.id}`)}
-                  className="flex items-center justify-between w-full px-4 py-4 hover:bg-neutral-50 active:bg-neutral-100 transition-colors text-left"
+                  className="flex items-center justify-between w-full px-4 py-4 hover:bg-background active:bg-muted transition-colors text-left"
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <div className="flex flex-col gap-0.5 min-w-0">
-                      <span className="text-sm font-medium text-neutral-900 truncate">
+                      <span className="text-sm font-medium text-foreground truncate">
                         {template.name}
                       </span>
-                      <span className="text-xs text-neutral-500">
+                      <span className="text-xs text-muted-foreground">
                         {template.items.length}{" "}
                         {template.items.length === 1 ? "item" : "items"}
                       </span>
@@ -184,7 +184,7 @@ export function TemplateListPage() {
                     <Badge className="bg-neutral-400 text-white border-transparent hover:bg-neutral-400">
                       Inactive
                     </Badge>
-                    <span className="text-neutral-400 text-lg leading-none">›</span>
+                    <span className="text-muted-foreground text-lg leading-none">›</span>
                   </div>
                 </button>
               ))}
@@ -196,8 +196,8 @@ export function TemplateListPage() {
         <Card className="p-4">
           <div className="flex items-center justify-between">
             <div className="flex flex-col gap-0.5">
-              <p className="text-sm font-medium text-neutral-900">City Templates</p>
-              <p className="text-xs text-neutral-500">
+              <p className="text-sm font-medium text-foreground">City Templates</p>
+              <p className="text-xs text-muted-foreground">
                 Browse templates for your city
               </p>
             </div>

@@ -84,19 +84,19 @@ export function CloseShiftFlow({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-xl max-w-sm w-full p-6 space-y-4">
+      <div className="bg-card rounded-[6px] max-w-sm w-full p-6 space-y-4">
         {step === "loading" && (
-          <div className="text-center text-neutral-500 py-4 text-sm">
+          <div className="text-center text-muted-foreground py-4 text-sm">
             Loading shift data...
           </div>
         )}
 
         {step === "warning" && (
           <>
-            <h2 className="text-base font-semibold text-neutral-900">
+            <h2 className="text-base font-semibold text-foreground">
               Incomplete items
             </h2>
-            <p className="text-sm text-neutral-600">
+            <p className="text-sm text-muted-foreground">
               {incompleteEntries.length} item
               {incompleteEntries.length !== 1 ? "s" : ""} not completed:
             </p>
@@ -104,14 +104,14 @@ export function CloseShiftFlow({
               {incompleteEntries.slice(0, 5).map((e) => (
                 <li
                   key={e.id}
-                  className="text-sm text-neutral-700 flex items-start gap-1"
+                  className="text-sm text-foreground flex items-start gap-1"
                 >
                   <span className="mt-0.5 shrink-0">•</span>
                   <span>{e.label}</span>
                 </li>
               ))}
               {incompleteEntries.length > 5 && (
-                <li className="text-sm text-neutral-400 pl-3">
+                <li className="text-sm text-muted-foreground pl-3">
                   and {incompleteEntries.length - 5} more
                 </li>
               )}
@@ -137,18 +137,18 @@ export function CloseShiftFlow({
 
         {(step === "confirm" || step === "closing") && (
           <>
-            <h2 className="text-base font-semibold text-neutral-900">
+            <h2 className="text-base font-semibold text-foreground">
               Close this shift?
             </h2>
-            <div className="space-y-1.5 text-sm text-neutral-600">
+            <div className="space-y-1.5 text-sm text-muted-foreground">
               <p>
-                <span className="font-medium text-neutral-900">
+                <span className="font-medium text-foreground">
                   {completedItems} of {totalItems}
                 </span>{" "}
                 items completed
               </p>
               <p>
-                <span className="font-medium text-neutral-900">
+                <span className="font-medium text-foreground">
                   {photoCount}
                 </span>{" "}
                 photo{photoCount !== 1 ? "s" : ""} attached

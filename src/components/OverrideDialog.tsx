@@ -143,7 +143,7 @@ export function OverrideDialog({
               rows={3}
               className="resize-none text-sm"
             />
-            <p className="text-xs text-neutral-400 text-right">
+            <p className="text-xs text-muted-foreground text-right">
               {reasonDetail.length}/200
             </p>
           </div>

@@ -113,8 +113,8 @@ export function LogEntryItem({
   return (
     <div
       className={cn(
-        "border-b border-neutral-100 py-3 px-4",
-        entry.completed && "bg-neutral-50",
+        "border-b border-border py-3 px-4",
+        entry.completed && "bg-background",
         entry.flagged && "border-l-4 border-l-amber-500"
       )}
     >
@@ -137,7 +137,7 @@ export function LogEntryItem({
               ? "bg-green-500 border-green-500"
               : canCheck
                 ? "border-neutral-300 hover:border-neutral-400"
-                : "border-neutral-200 cursor-not-allowed"
+                : "border-border cursor-not-allowed"
           )}
           aria-label={entry.completed ? "Mark incomplete" : "Mark complete"}
         >
@@ -175,7 +175,7 @@ export function LogEntryItem({
             <span
               className={cn(
                 "text-sm font-medium",
-                entry.completed && "text-neutral-500"
+                entry.completed && "text-muted-foreground"
               )}
             >
               {entry.label}
@@ -186,7 +186,7 @@ export function LogEntryItem({
           {isTemperature && (
             <div className="mt-1 flex items-center gap-2">
               {entry.completed && entry.value ? (
-                <span className="text-sm text-neutral-700">
+                <span className="text-sm text-foreground">
                   {entry.value}&deg;{entry.unit ?? "F"}
                 </span>
               ) : null}
@@ -201,7 +201,7 @@ export function LogEntryItem({
                 </span>
               )}
               {!entry.completed && rangeLabel && !hasValue && (
-                <span className="text-xs text-neutral-400">{rangeLabel}</span>
+                <span className="text-xs text-muted-foreground">{rangeLabel}</span>
               )}
             </div>
           )}
@@ -225,7 +225,7 @@ export function LogEntryItem({
         )}
         {/* Read-only photo count badge */}
         {readOnly && entry.photoIds.length > 0 && (
-          <div className="flex-shrink-0 flex items-center gap-1 text-neutral-400">
+          <div className="flex-shrink-0 flex items-center gap-1 text-muted-foreground">
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
               <path
                 strokeLinecap="round"
@@ -272,11 +272,11 @@ export function LogEntryItem({
                 placeholder="--"
                 className="w-20 rounded-md border border-neutral-300 px-2 py-1.5 text-sm text-center focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
               />
-              <span className="text-sm text-neutral-500">
+              <span className="text-sm text-muted-foreground">
                 &deg;{entry.unit ?? "F"}
               </span>
               {rangeLabel && (
-                <span className="text-xs text-neutral-400">{rangeLabel}</span>
+                <span className="text-xs text-muted-foreground">{rangeLabel}</span>
               )}
             </div>
           )}
@@ -306,11 +306,11 @@ export function LogEntryItem({
               placeholder="Add a note..."
               maxLength={500}
               rows={2}
-              className="w-full rounded-md border border-neutral-200 px-3 py-2 text-sm placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent resize-none"
+              className="w-full rounded-md border border-border px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent resize-none"
             />
           ) : (
             notes && (
-              <p className="text-sm text-neutral-600 italic">{notes}</p>
+              <p className="text-sm text-muted-foreground italic">{notes}</p>
             )
           )}
 
@@ -341,7 +341,7 @@ export function LogEntryItem({
                 "flex items-center gap-1.5 text-sm px-2 py-1 rounded-md transition-colors",
                 entry.flagged
                   ? "text-amber-600 bg-amber-50 hover:bg-amber-100"
-                  : "text-neutral-500 hover:bg-neutral-100"
+                  : "text-muted-foreground hover:bg-muted"
               )}
             >
               <svg
@@ -359,7 +359,7 @@ export function LogEntryItem({
 
           {/* Completion info */}
           {entry.completed && completedTime && (
-            <p className="text-xs text-neutral-400">
+            <p className="text-xs text-muted-foreground">
               Completed{entry.completedBy ? ` by ${entry.completedBy}` : ""}
               , {completedTime}
             </p>

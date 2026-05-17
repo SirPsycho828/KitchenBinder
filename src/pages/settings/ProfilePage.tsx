@@ -63,7 +63,7 @@ export function ProfilePage() {
         <div className="flex items-center gap-2 mb-2">
           <Link
             to="/settings"
-            className="text-neutral-500 hover:text-neutral-700 transition-colors p-1 -ml-1"
+            className="text-muted-foreground hover:text-foreground transition-colors p-1 -ml-1"
             aria-label="Back to Settings"
           >
             <svg
@@ -80,15 +80,15 @@ export function ProfilePage() {
               <path d="M15 18l-6-6 6-6" />
             </svg>
           </Link>
-          <h1 className="text-xl font-semibold text-neutral-900">Profile</h1>
+          <h1 className="text-xl font-semibold text-foreground">Profile</h1>
         </div>
 
         {/* Display Name */}
-        <div className="rounded-xl border border-neutral-200 bg-white p-4 space-y-3">
+        <div className="rounded-[6px] border border-border bg-card p-4 space-y-3">
           <div className="space-y-1">
             <label
               htmlFor="displayName"
-              className="text-xs font-medium text-neutral-500 uppercase tracking-wide"
+              className="text-xs font-medium text-muted-foreground uppercase tracking-wide"
             >
               Display Name
             </label>
@@ -102,25 +102,25 @@ export function ProfilePage() {
               disabled={saving}
               maxLength={60}
             />
-            <p className="text-xs text-neutral-400">Tap outside the field to save</p>
+            <p className="text-xs text-muted-foreground">Tap outside the field to save</p>
           </div>
         </div>
 
         {/* Phone Number */}
-        <div className="rounded-xl border border-neutral-200 bg-white p-4 space-y-1">
-          <span className="text-xs font-medium text-neutral-500 uppercase tracking-wide">
+        <div className="rounded-[6px] border border-border bg-card p-4 space-y-1">
+          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
             Phone Number
           </span>
-          <p className="text-sm text-neutral-900 mt-1">
+          <p className="text-sm text-foreground mt-1">
             {user?.phone ? formatPhone(user.phone) : "—"}
           </p>
-          <p className="text-xs text-neutral-400">Phone number cannot be changed</p>
+          <p className="text-xs text-muted-foreground">Phone number cannot be changed</p>
         </div>
 
         {/* Staff-only: Leave kitchen */}
         {user?.role === "staff" && (
-          <div className="rounded-xl border border-neutral-200 bg-white p-4">
-            <p className="text-sm text-neutral-600 mb-3">
+          <div className="rounded-[6px] border border-border bg-card p-4">
+            <p className="text-sm text-muted-foreground mb-3">
               Leaving removes your access to this kitchen. Your manager can re-invite you later.
             </p>
             <Button

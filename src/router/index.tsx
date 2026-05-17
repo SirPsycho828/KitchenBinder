@@ -1,5 +1,6 @@
-import { createBrowserRouter, Navigate } from "react-router"
+import { createBrowserRouter } from "react-router"
 import { ProtectedRoute } from "./ProtectedRoute"
+import { LandingPage } from "@/pages/LandingPage"
 import { LoginPage } from "@/pages/LoginPage"
 import { OnboardingPage } from "@/pages/onboarding/OnboardingPage"
 import { NotFoundPage } from "@/pages/NotFoundPage"
@@ -24,7 +25,7 @@ export const router = createBrowserRouter([
   },
   {
     path: "/",
-    element: <Navigate to="/shift" replace />,
+    element: <LandingPage />,
   },
   {
     path: "/shift",

@@ -23,6 +23,7 @@ export async function createUser(
   uid: string,
   data: {
     phone: string
+    email: string
     displayName: string
     role: "owner" | "staff"
     locationIds: string[]
