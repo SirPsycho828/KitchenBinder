@@ -124,7 +124,7 @@ export function LocationSwitcher() {
                     await switchLocation(pendingSwitchId)
                     setPendingSwitchId(null)
                   }}
-                  className="flex-1 px-4 py-2 text-sm font-medium rounded-lg bg-primary text-white hover:bg-teal-700"
+                  className="flex-1 px-4 py-2 text-sm font-medium rounded-lg bg-primary text-white hover:opacity-90"
                 >
                   Switch Anyway
                 </button>

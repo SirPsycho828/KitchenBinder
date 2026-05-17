@@ -47,7 +47,7 @@ export function CityStep({ value, onChange, onNext, onBack }: CityStepProps) {
               onClick={() => onChange(option.code)}
               className={`flex items-center gap-3 min-h-[56px] px-4 rounded-lg border transition-colors ${
                 selected
-                  ? "border-primary bg-teal-50"
+                  ? "border-primary bg-primary/5"
                   : "border-border bg-card hover:border-primary/40"
               }`}
             >

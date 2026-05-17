@@ -371,7 +371,7 @@ export function CredentialFormDialog({
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={submitting}
-                  className="w-full rounded-[6px] border border-dashed border-neutral-300 py-3 text-sm font-medium text-primary hover:border-teal-400 hover:bg-primary/5/50 transition-colors disabled:opacity-50"
+                  className="w-full rounded-[6px] border border-dashed border-neutral-300 py-3 text-sm font-medium text-primary hover:border-primary/40 hover:bg-primary/5 transition-colors disabled:opacity-50"
                 >
                   + Add Photo
                 </button>

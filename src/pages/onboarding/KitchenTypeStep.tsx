@@ -31,7 +31,7 @@ export function KitchenTypeStep({ value, onChange, onNext }: KitchenTypeStepProp
               onClick={() => onChange(selected ? null : option.type)}
               className={`flex flex-col items-center justify-center gap-2 min-h-[112px] rounded-lg border-2 transition-colors ${
                 selected
-                  ? "border-primary bg-teal-50"
+                  ? "border-primary bg-primary/5"
                   : "border-border bg-card hover:border-primary/40"
               }`}
             >

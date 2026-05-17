@@ -88,53 +88,54 @@ export function TemplatePickStep({
             const expanded = expandedId === template.id
             return (
               <div key={template.id}>
-                <button
-                  type="button"
-                  onClick={() => onSelect(template.id)}
+                <div
                   className={`flex w-full items-center gap-3 min-h-[64px] px-4 rounded-lg border transition-colors ${
                     selected
-                      ? "border-primary bg-teal-50"
+                      ? "border-primary bg-primary/5"
                       : "border-border bg-card hover:border-primary/40"
                   }`}
                 >
-                  <span
-                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
-                      selected
-                        ? "border-primary"
-                        : "border-muted-foreground/40"
-                    }`}
+                  <button
+                    type="button"
+                    onClick={() => onSelect(template.id)}
+                    className="flex flex-1 items-center gap-3 min-h-[64px] py-2"
                   >
-                    {selected && (
-                      <span className="h-2.5 w-2.5 rounded-full bg-primary" />
-                    )}
-                  </span>
-
-                  <div className="flex flex-1 flex-col items-start gap-1">
-                    <span className="text-sm font-medium text-left">
-                      {template.name}
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs text-muted-foreground">
-                        {template.items.length} items
-                      </span>
-                      {template.cityCode ? (
-                        <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
-                          {template.cityCode.toUpperCase()}
-                        </Badge>
-                      ) : (
-                        <Badge variant="outline" className="text-[10px] px-1.5 py-0">
-                          Universal
-                        </Badge>
+                    <span
+                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
+                        selected
+                          ? "border-primary"
+                          : "border-muted-foreground/40"
+                      }`}
+                    >
+                      {selected && (
+                        <span className="h-2.5 w-2.5 rounded-full bg-primary" />
                       )}
+                    </span>
+
+                    <div className="flex flex-1 flex-col items-start gap-1">
+                      <span className="text-sm font-medium text-left">
+                        {template.name}
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-muted-foreground">
+                          {template.items.length} items
+                        </span>
+                        {template.cityCode ? (
+                          <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+                            {template.cityCode.toUpperCase()}
+                          </Badge>
+                        ) : (
+                          <Badge variant="outline" className="text-[10px] px-1.5 py-0">
+                            Universal
+                          </Badge>
+                        )}
+                      </div>
                     </div>
-                  </div>
+                  </button>
 
                   <button
                     type="button"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      togglePreview(template.id)
-                    }}
+                    onClick={() => togglePreview(template.id)}
                     className="flex items-center gap-1 text-xs text-primary min-h-[44px] px-2"
                   >
                     Preview
@@ -144,7 +145,7 @@ export function TemplatePickStep({
                       <ChevronDown className="h-3 w-3" />
                     )}
                   </button>
-                </button>
+                </div>
 
                 {expanded && (
                   <div className="mt-1 ml-8 rounded-md border border-border bg-muted/30 p-3">

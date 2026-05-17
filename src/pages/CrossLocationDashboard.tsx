@@ -109,7 +109,7 @@ function LocationStatusCard({
           {!loading && (
             <div className="flex items-center gap-2 mt-2 ml-[18px]">
               {activeShift && (
-                <span className="inline-flex items-center rounded-full bg-teal-50 border border-teal-200 px-2 py-0.5 text-xs font-medium text-primary">
+                <span className="inline-flex items-center rounded-full bg-primary/5 border border-primary/20 px-2 py-0.5 text-xs font-medium text-primary">
                   Shift open
                 </span>
               )}
