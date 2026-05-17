@@ -8,7 +8,8 @@ import {
 import {
   onAuthStateChanged,
   signInWithPhoneNumber,
-  signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signOut as firebaseSignOut,
   sendSignInLinkToEmail,
   isSignInWithEmailLink,
@@ -36,6 +37,8 @@ interface AuthContextValue extends AuthState {
   confirmCode: (confirmation: ConfirmationResult, code: string) => Promise<void>
   signInWithGoogle: () => Promise<void>
   sendEmailSignInLink: (email: string) => Promise<void>
+  completeEmailLinkSignIn: (email: string) => Promise<void>
+  pendingEmailLink: boolean
   signOut: () => Promise<void>
   refreshUser: () => Promise<void>
 }
@@ -49,6 +52,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loading: true,
   })
 
+  const [pendingEmailLink, setPendingEmailLink] = useState(false)
+
   // Complete email link sign-in if returning from a magic link
   useEffect(() => {
     if (isSignInWithEmailLink(auth, window.location.href)) {
@@ -57,14 +62,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signInWithEmailLink(auth, email, window.location.href)
           .then(() => {
             window.localStorage.removeItem(EMAIL_LINK_KEY)
-            // Clean the URL of the sign-in parameters
             window.history.replaceState(null, "", window.location.pathname)
           })
           .catch(() => {
-            // Auth state listener will handle the failed case
+            // If auto-sign-in fails, let user re-enter email
+            setPendingEmailLink(true)
           })
+      } else {
+        // No email in localStorage (different browser/tab) — prompt user
+        setPendingEmailLink(true)
       }
     }
+    // Process Google redirect result (fires onAuthStateChanged on success)
+    getRedirectResult(auth).catch(() => {})
   }, [])
 
   // Load user document when Firebase auth state changes
@@ -128,7 +138,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signInWithGoogle = useCallback(async () => {
     const provider = new GoogleAuthProvider()
-    await signInWithPopup(auth, provider)
+    await signInWithRedirect(auth, provider)
   }, [])
 
   const sendEmailSignInLink = useCallback(async (email: string) => {
@@ -138,6 +148,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     await sendSignInLinkToEmail(auth, email, actionCodeSettings)
     window.localStorage.setItem(EMAIL_LINK_KEY, email)
+  }, [])
+
+  const completeEmailLinkSignIn = useCallback(async (email: string) => {
+    await signInWithEmailLink(auth, email, window.location.href)
+    window.localStorage.removeItem(EMAIL_LINK_KEY)
+    window.history.replaceState(null, "", window.location.pathname)
+    setPendingEmailLink(false)
   }, [])
 
   const signOut = useCallback(async () => {
@@ -158,6 +175,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         confirmCode,
         signInWithGoogle,
         sendEmailSignInLink,
+        completeEmailLinkSignIn,
+        pendingEmailLink,
         signOut,
         refreshUser,
       }}

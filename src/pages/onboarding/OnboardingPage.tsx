@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react"
 import { useNavigate, Navigate } from "react-router"
-import { writeBatch, doc, collection, serverTimestamp } from "firebase/firestore"
+import { writeBatch, doc, setDoc, collection, serverTimestamp } from "firebase/firestore"
 import { toast } from "sonner"
 import { db, auth } from "@/lib/firebase"
 import { useAuth } from "@/hooks/useAuth"
@@ -76,12 +76,12 @@ export function OnboardingPage() {
       const phone = auth.currentUser.phoneNumber ?? ""
       const email = auth.currentUser.email ?? ""
 
-      const batch = writeBatch(db)
-
       const locationRef = doc(collection(db, "locations"))
       const templateRef = doc(collection(db, "templates"))
 
-      batch.set(doc(db, "users", uid), {
+      // Create user doc first — Firestore rules for location/template
+      // require the user doc to exist (isOwner check)
+      await setDoc(doc(db, "users", uid), {
         phone,
         email,
         displayName: "",
@@ -91,6 +91,9 @@ export function OnboardingPage() {
         createdAt: serverTimestamp(),
         lastActiveAt: serverTimestamp(),
       })
+
+      // Now batch the location + template (rules can read user doc)
+      const batch = writeBatch(db)
 
       batch.set(locationRef, {
         ownerId: uid,

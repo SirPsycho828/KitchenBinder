@@ -114,7 +114,7 @@ export function AddLocationPage() {
   }
 
   return (
-    <div className="h-dvh flex flex-col max-w-md mx-auto">
+    <div className="flex-1 flex flex-col max-w-md mx-auto">
       <div className="flex items-center gap-2 px-4 pt-4">
         <button
           type="button"

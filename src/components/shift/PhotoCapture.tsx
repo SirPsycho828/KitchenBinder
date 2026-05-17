@@ -168,7 +168,7 @@ export function PhotoCapture({
             className="fixed inset-0 z-10"
             onClick={() => setMenuOpen(false)}
           />
-          <div className="absolute right-0 bottom-full mb-1 z-20 bg-card rounded-lg shadow-lg border border-border overflow-hidden min-w-[160px]">
+          <div className="absolute right-0 top-full mt-1 z-20 bg-card rounded-lg shadow-lg border border-border overflow-hidden min-w-[160px]">
             <button
               type="button"
               className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-foreground hover:bg-background transition-colors"

@@ -15,6 +15,7 @@ interface LocationContextValue {
   locations: Location[]
   loading: boolean
   switchLocation: (locationId: string) => Promise<void>
+  refreshLocations: () => Promise<void>
 }
 
 export const LocationContext = createContext<LocationContextValue | null>(null)
@@ -61,9 +62,17 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     [user, locations]
   )
 
+  const refreshLocations = useCallback(async () => {
+    if (!user || !user.locationIds || user.locationIds.length === 0) return
+    const locs = await getLocationsById(user.locationIds)
+    setLocations(locs)
+    const active = locs.find((l) => l.id === user.activeLocationId) ?? locs[0] ?? null
+    setActiveLocation(active)
+  }, [user])
+
   return (
     <LocationContext.Provider
-      value={{ activeLocation, locations, loading, switchLocation }}
+      value={{ activeLocation, locations, loading, switchLocation, refreshLocations }}
     >
       {children}
     </LocationContext.Provider>

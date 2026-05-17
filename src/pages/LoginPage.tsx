@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from "react"
+import { useState, useEffect, type FormEvent } from "react"
+import { useNavigate } from "react-router"
 import { type ConfirmationResult } from "firebase/auth"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -6,11 +7,12 @@ import { useAuth } from "@/hooks/useAuth"
 import { motion, AnimatePresence } from "framer-motion"
 import { ArrowLeft } from "lucide-react"
 
-type Step = "choose" | "phone" | "code" | "email" | "email-sent"
+type Step = "choose" | "phone" | "code" | "email" | "email-sent" | "email-confirm"
 
 export function LoginPage() {
-  const { sendVerificationCode, confirmCode, signInWithGoogle, sendEmailSignInLink } = useAuth()
-  const [step, setStep] = useState<Step>("choose")
+  const { firebaseUser, user, loading: authLoading, sendVerificationCode, confirmCode, signInWithGoogle, sendEmailSignInLink, completeEmailLinkSignIn, pendingEmailLink } = useAuth()
+  const navigate = useNavigate()
+  const [step, setStep] = useState<Step>(pendingEmailLink ? "email-confirm" : "choose")
   const [phone, setPhone] = useState("")
   const [email, setEmail] = useState("")
   const [code, setCode] = useState("")
@@ -18,6 +20,16 @@ export function LoginPage() {
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
   const [resendCount, setResendCount] = useState(0)
+
+  // Redirect when auth succeeds (Google redirect, email link, phone)
+  useEffect(() => {
+    if (authLoading) return
+    if (firebaseUser && user) {
+      navigate("/shift", { replace: true })
+    } else if (firebaseUser && !user) {
+      navigate("/onboarding", { replace: true })
+    }
+  }, [firebaseUser, user, authLoading, navigate])
 
   function formatPhoneForDisplay(value: string) {
     const digits = value.replace(/\D/g, "")
@@ -117,12 +129,30 @@ export function LoginPage() {
     }
   }
 
+  async function handleCompleteEmailLink(e: FormEvent) {
+    e.preventDefault()
+    if (!email || !email.includes("@")) {
+      setError("Enter the email address you used to request the sign-in link")
+      return
+    }
+    setError("")
+    setLoading(true)
+    try {
+      await completeEmailLinkSignIn(email)
+    } catch {
+      setError("Sign-in failed. The link may have expired — try sending a new one.")
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const stepTitle: Record<Step, string> = {
     choose: "Sign in to your kitchen",
     phone: "Enter your phone number",
     code: "Enter verification code",
     email: "Enter your email",
     "email-sent": "Check your inbox",
+    "email-confirm": "Confirm your email",
   }
 
   return (
@@ -316,6 +346,35 @@ export function LoginPage() {
                   </button>
                 </div>
               </div>
+            )}
+
+            {step === "email-confirm" && (
+              <form onSubmit={handleCompleteEmailLink} className="space-y-4">
+                <div className="bg-primary/10 border border-primary/20 rounded-[4px] p-4">
+                  <p className="text-sm text-foreground">
+                    To complete sign-in, enter the email address you used to request the link.
+                  </p>
+                </div>
+                <Input
+                  type="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="text-base h-12 rounded-[4px]"
+                  autoFocus
+                />
+                {error && <p className="text-sm text-destructive">{error}</p>}
+                <Button type="submit" className="w-full h-12 rounded-[4px] bg-primary text-primary-foreground font-semibold" disabled={loading}>
+                  {loading ? "Signing in..." : "Complete Sign-in"}
+                </Button>
+                <button
+                  type="button"
+                  onClick={() => { setStep("choose"); setError("") }}
+                  className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" /> Back
+                </button>
+              </form>
             )}
           </motion.div>
         </AnimatePresence>

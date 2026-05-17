@@ -191,7 +191,7 @@ function getGreeting(timezone: string): string {
 
 export function ShiftPage() {
   const { user } = useAuth()
-  const { activeLocation, locations, switchLocation } = useLocation()
+  const { activeLocation, locations, switchLocation, refreshLocations } = useLocation()
   const [activeShift, setActiveShift] = useState<Shift | null>(null)
   const [loading, setLoading] = useState(true)
   const [showOpenShiftFlow, setShowOpenShiftFlow] = useState(false)
@@ -203,40 +203,47 @@ export function ShiftPage() {
   )
 
   const loadData = useCallback(async () => {
+    // Re-fetch locations from Firestore to pick up activeShiftId changes
+    await refreshLocations()
+  }, [refreshLocations])
+
+  // Load shift + dashboard data whenever activeLocation changes (including after refreshLocations)
+  useEffect(() => {
     if (!activeLocation?.id) return
-    setLoading(true)
-    if (activeLocation.activeShiftId) {
-      const shift = await getShift(activeLocation.id, activeLocation.activeShiftId)
-      setActiveShift(shift)
-    } else {
-      setActiveShift(null)
+
+    async function load() {
+      setLoading(true)
+      if (activeLocation!.activeShiftId) {
+        const shift = await getShift(activeLocation!.id, activeLocation!.activeShiftId!)
+        setActiveShift(shift)
+      } else {
+        setActiveShift(null)
+      }
+
+      const [credResult, shiftsResult] = await Promise.all([
+        user?.role === "owner"
+          ? Promise.all([
+              getCredentialsForLocation(activeLocation!.id),
+              getUsersForLocation(activeLocation!.id),
+            ])
+          : getCredentialsForUser(user!.id).then(c => [c, []] as [Credential[], User[]]),
+        getClosedShifts(activeLocation!.id, 3),
+      ])
+
+      const [creds, users] = credResult as [Credential[], User[]]
+      const alertCreds = creds.filter(c => {
+        const status = computeCredentialStatus(c.expiresAt.toDate())
+        return status === "expired" || status === "expiring_soon"
+      })
+      setAlertCredentials(alertCreds)
+      setUserMap(Object.fromEntries(users.map(u => [u.id, u.displayName])))
+      setRecentShifts(shiftsResult.shifts)
+
+      setLoading(false)
     }
 
-    const [credResult, shiftsResult] = await Promise.all([
-      user?.role === "owner"
-        ? Promise.all([
-            getCredentialsForLocation(activeLocation.id),
-            getUsersForLocation(activeLocation.id),
-          ])
-        : getCredentialsForUser(user!.id).then(c => [c, []] as [Credential[], User[]]),
-      getClosedShifts(activeLocation.id, 3),
-    ])
-
-    const [creds, users] = credResult as [Credential[], User[]]
-    const alertCreds = creds.filter(c => {
-      const status = computeCredentialStatus(c.expiresAt.toDate())
-      return status === "expired" || status === "expiring_soon"
-    })
-    setAlertCredentials(alertCreds)
-    setUserMap(Object.fromEntries(users.map(u => [u.id, u.displayName])))
-    setRecentShifts(shiftsResult.shifts)
-
-    setLoading(false)
-  }, [activeLocation?.id, user?.role, user?.id])
-
-  useEffect(() => {
-    loadData()
-  }, [loadData])
+    load()
+  }, [activeLocation, user?.role, user?.id])
 
   if (loading) {
     return (
@@ -261,13 +268,15 @@ export function ShiftPage() {
 
   if (activeShift && activeLocation && user) {
     return (
-      <ActiveShiftView
-        locationId={activeLocation.id}
-        shiftId={activeShift.id}
-        shift={activeShift}
-        userId={user.id}
-        onCloseShift={loadData}
-      />
+      <div className="flex-1 flex flex-col">
+        <ActiveShiftView
+          locationId={activeLocation.id}
+          shiftId={activeShift.id}
+          shift={activeShift}
+          userId={user.id}
+          onCloseShift={loadData}
+        />
+      </div>
     )
   }
 
@@ -300,7 +309,7 @@ export function ShiftPage() {
 
   return (
     <div className="flex-1 overflow-y-auto">
-      <div className="max-w-lg mx-auto p-4 space-y-4">
+      <div className="p-4 space-y-4">
         {/* Greeting */}
         <div className="flex items-start justify-between">
           <div>

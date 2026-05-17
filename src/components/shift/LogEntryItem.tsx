@@ -1,10 +1,11 @@
-import { useState } from "react"
+import { useState, useRef, useEffect } from "react"
 import {
   completeLogEntry,
   flagLogEntry,
   updateLogEntryNotes,
   updateLogEntryValue,
 } from "@/services/logEntries"
+import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 import type { LogEntry } from "@/types"
 import { PhotoCapture } from "./PhotoCapture"
@@ -38,8 +39,16 @@ export function LogEntryItem({
   const [saving, setSaving] = useState(false)
   const [viewerOpen, setViewerOpen] = useState(false)
   const [viewerPhotoId, setViewerPhotoId] = useState<string>("")
+  const tempInputRef = useRef<HTMLInputElement>(null)
 
   const isTemperature = entry.type === "temperature"
+
+  // Auto-focus temperature input when expanding a temperature entry that needs a value
+  useEffect(() => {
+    if (expanded && isTemperature && !entry.completed && tempInputRef.current) {
+      tempInputRef.current.focus()
+    }
+  }, [expanded, isTemperature, entry.completed])
   const hasValue = tempValue.trim() !== ""
   const numericValue = parseFloat(tempValue)
 
@@ -69,6 +78,8 @@ export function LogEntryItem({
         completedBy: userId,
         ...(isTemperature && nowCompleted ? { value: tempValue } : {}),
       })
+    } catch {
+      toast.error("Failed to update item")
     } finally {
       setSaving(false)
     }
@@ -128,18 +139,23 @@ export function LogEntryItem({
           type="button"
           onClick={(e) => {
             e.stopPropagation()
-            handleCheckToggle()
+            if (!canCheck && !readOnly) {
+              // Expand row so user can enter the required value
+              setExpanded(true)
+            } else {
+              handleCheckToggle()
+            }
           }}
-          disabled={readOnly || !canCheck || saving}
+          disabled={readOnly || saving}
           className={cn(
             "mt-0.5 flex-shrink-0 h-6 w-6 rounded border-2 flex items-center justify-center transition-colors",
             entry.completed
               ? "bg-green-500 border-green-500"
               : canCheck
                 ? "border-neutral-300 hover:border-neutral-400"
-                : "border-border cursor-not-allowed"
+                : "border-neutral-200 hover:border-neutral-300"
           )}
-          aria-label={entry.completed ? "Mark incomplete" : "Mark complete"}
+          aria-label={entry.completed ? "Mark incomplete" : canCheck ? "Mark complete" : "Enter value first"}
         >
           {entry.completed && (
             <svg
@@ -223,6 +239,22 @@ export function LogEntryItem({
             />
           </div>
         )}
+        {/* Expand indicator */}
+        {!readOnly && (
+          <svg
+            className={cn(
+              "h-4 w-4 flex-shrink-0 text-muted-foreground/50 transition-transform duration-200",
+              expanded && "rotate-180"
+            )}
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+          </svg>
+        )}
+
         {/* Read-only photo count badge */}
         {readOnly && entry.photoIds.length > 0 && (
           <div className="flex-shrink-0 flex items-center gap-1 text-muted-foreground">
@@ -264,6 +296,7 @@ export function LogEntryItem({
           {isTemperature && !entry.completed && !readOnly && (
             <div className="flex items-center gap-2">
               <input
+                ref={tempInputRef}
                 type="number"
                 inputMode="decimal"
                 value={tempValue}
