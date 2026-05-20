@@ -18,7 +18,7 @@ export function BottomNav() {
   )
 
   return (
-    <nav className="h-16 flex items-stretch bg-cast-iron border-t border-white/10 shrink-0 pb-[env(safe-area-inset-bottom)]">
+    <nav className="h-16 flex items-stretch bg-card border-t border-border shrink-0 pb-[env(safe-area-inset-bottom)]">
       {visibleTabs.map((tab) => (
         <NavLink
           key={tab.to}
@@ -27,7 +27,7 @@ export function BottomNav() {
             `flex-1 flex flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors duration-150 ${
               isActive
                 ? "text-primary"
-                : "text-cast-iron-foreground/40 hover:text-cast-iron-foreground/70"
+                : "text-muted-foreground hover:text-foreground"
             }`
           }
         >

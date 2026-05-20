@@ -245,7 +245,7 @@ export function OpenShiftFlow({
                       "w-full text-left rounded-[6px] border p-4 transition-colors",
                       isSelected
                         ? "border-primary bg-primary/5"
-                        : "border-border bg-card hover:border-neutral-300",
+                        : "border-border bg-card hover:border-border",
                     ].join(" ")}
                   >
                     <div className="flex items-center justify-between gap-2">

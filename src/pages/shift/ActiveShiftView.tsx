@@ -123,7 +123,7 @@ export function ActiveShiftView({
               </span>
             )}
           </div>
-          <div className="h-1 bg-neutral-200 rounded-full overflow-hidden">
+          <div className="h-1 bg-muted rounded-full overflow-hidden">
             <div
               className="h-1 bg-primary rounded-full transition-all duration-300"
               style={{ width: `${progressPct}%` }}
@@ -145,7 +145,7 @@ export function ActiveShiftView({
             <div key={section.type}>
               {/* Section header */}
               <div className="px-4 pt-4 pb-2 flex items-center gap-2">
-                <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
+                <h2 className="text-sm font-semibold text-muted-foreground">
                   {section.label}
                 </h2>
                 <span className="text-xs text-muted-foreground">

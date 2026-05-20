@@ -114,7 +114,7 @@ export function LocationSwitcher() {
                 <button
                   type="button"
                   onClick={() => setPendingSwitchId(null)}
-                  className="flex-1 px-4 py-2 text-sm font-medium rounded-lg border border-neutral-300 text-foreground hover:bg-background"
+                  className="flex-1 px-4 py-2 text-sm font-medium rounded-lg border border-border text-foreground hover:bg-background"
                 >
                   Cancel
                 </button>

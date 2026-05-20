@@ -30,7 +30,7 @@ function StatusBadge({ status }: { status: ReturnType<typeof computeCredentialSt
   return (
     <Badge
       className={cn(
-        "border-transparent shrink-0 text-[10px] uppercase tracking-wider font-semibold rounded-[2px]",
+        "border-transparent shrink-0 text-[10px] font-semibold rounded-[3px]",
         status === "valid" && "bg-success/10 text-success hover:bg-success/10",
         status === "expiring_soon" && "bg-warning/10 text-warning hover:bg-warning/10",
         status === "expired" && "bg-destructive/10 text-destructive hover:bg-destructive/10"
@@ -91,7 +91,7 @@ function PersonSection({ person, credentials, isOwner, onAddCredential, onEditCr
   return (
     <section>
       <div className="flex items-center justify-between mb-2">
-        <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+        <h2 className="text-xs font-semibold text-muted-foreground">
           {person.displayName || "Unnamed"}
         </h2>
         {isOwner && (
@@ -321,7 +321,7 @@ export function CredentialsPage() {
   return (
     <div className="flex-1 overflow-y-auto">
       <div className="max-w-lg mx-auto p-4 space-y-4">
-        <h1 className="font-heading text-2xl text-foreground tracking-wide">CREDENTIALS</h1>
+        <h1 className="font-heading text-2xl text-foreground font-semibold">Credentials</h1>
 
         {isOwner && activeLocation?.id ? (
           <OwnerCredentialsView locationId={activeLocation.id} />

@@ -140,7 +140,7 @@ export function StaffPage() {
 
         {/* Active Staff section */}
         <section>
-          <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
+          <h2 className="text-xs font-semibold text-muted-foreground mb-2">
             Active ({staff.length})
           </h2>
           <div className="rounded-[6px] border border-border bg-card overflow-hidden divide-y divide-border">
@@ -163,7 +163,7 @@ export function StaffPage() {
                   className={
                     member.role === "owner"
                       ? "bg-primary text-white border-transparent hover:bg-primary shrink-0"
-                      : "bg-neutral-600 text-white border-transparent hover:bg-neutral-600 shrink-0"
+                      : "bg-secondary text-white border-transparent hover:bg-secondary shrink-0"
                   }
                 >
                   {member.role === "owner" ? "Owner" : "Staff"}
@@ -187,8 +187,8 @@ export function StaffPage() {
         {/* Pending Invites section */}
         {invites.length > 0 && (
           <section>
-            <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
-              Pending Invites ({invites.length})
+            <h2 className="text-xs font-semibold text-muted-foreground mb-2">
+              Pending invites ({invites.length})
             </h2>
             <div className="rounded-[6px] border border-border bg-card overflow-hidden divide-y divide-border">
               {invites.map((invite) => (

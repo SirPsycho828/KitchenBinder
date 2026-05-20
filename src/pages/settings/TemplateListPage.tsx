@@ -99,8 +99,8 @@ export function TemplateListPage() {
 
         {/* My Templates section */}
         <section>
-          <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
-            My Templates ({activeTemplates.length})
+          <h2 className="text-xs font-semibold text-muted-foreground mb-2">
+            My templates ({activeTemplates.length})
           </h2>
           {activeTemplates.length === 0 ? (
             <div className="rounded-[6px] border border-border bg-card p-4">
@@ -140,7 +140,7 @@ export function TemplateListPage() {
             type="button"
             onClick={() => setShowInactive((prev) => !prev)}
             className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors ${
-              showInactive ? "bg-primary" : "bg-neutral-200"
+              showInactive ? "bg-primary" : "bg-muted"
             }`}
             role="switch"
             aria-checked={showInactive}
@@ -158,7 +158,7 @@ export function TemplateListPage() {
         {/* Inactive templates */}
         {showInactive && inactiveTemplates.length > 0 && (
           <section>
-            <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
+            <h2 className="text-xs font-semibold text-muted-foreground mb-2">
               Inactive ({inactiveTemplates.length})
             </h2>
             <div className="rounded-[6px] border border-border bg-card overflow-hidden divide-y divide-border">
@@ -181,7 +181,7 @@ export function TemplateListPage() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0 ml-3">
-                    <Badge className="bg-neutral-400 text-white border-transparent hover:bg-neutral-400">
+                    <Badge className="bg-muted text-muted-foreground border-transparent hover:bg-muted">
                       Inactive
                     </Badge>
                     <span className="text-muted-foreground text-lg leading-none">›</span>

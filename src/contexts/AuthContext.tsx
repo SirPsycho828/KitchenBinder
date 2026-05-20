@@ -8,8 +8,7 @@ import {
 import {
   onAuthStateChanged,
   signInWithPhoneNumber,
-  signInWithRedirect,
-  getRedirectResult,
+  signInWithPopup,
   signOut as firebaseSignOut,
   sendSignInLinkToEmail,
   isSignInWithEmailLink,
@@ -73,8 +72,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setPendingEmailLink(true)
       }
     }
-    // Process Google redirect result (fires onAuthStateChanged on success)
-    getRedirectResult(auth).catch(() => {})
   }, [])
 
   // Load user document when Firebase auth state changes
@@ -138,7 +135,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signInWithGoogle = useCallback(async () => {
     const provider = new GoogleAuthProvider()
-    await signInWithRedirect(auth, provider)
+    await signInWithPopup(auth, provider)
   }, [])
 
   const sendEmailSignInLink = useCallback(async (email: string) => {

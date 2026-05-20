@@ -19,11 +19,11 @@ if (typeof window !== "undefined") {
       "╠╩╗ ║ ║║║  ║║ ╠═  ╠╦╝",
       "╚═╝ ╩ ╝╚╝ ╔╩╝ ╚═╝ ╩╚═",
     ].join("\n"),
-    "color: #E8582B; font-family: monospace; font-size: 12px; line-height: 1.4;"
+    "color: #8B4513; font-family: monospace; font-size: 12px; line-height: 1.4;"
   )
   console.log(
-    "%cHEARD. Your kitchen runs clean now.",
-    "color: #CC7733; font-size: 11px; font-family: monospace;"
+    "%cThe binder is open. Your kitchen runs clean.",
+    "color: #C8963E; font-size: 11px; font-family: monospace;"
   )
 }
 

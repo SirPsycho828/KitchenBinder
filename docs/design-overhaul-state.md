@@ -1,7 +1,7 @@
 # Design Overhaul State
 
-## Current Phase: COMPLETE
-## Completed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+## Current Phase: 10 (Verify)
+## Completed: [1, 2, 3, 4, 5, 6, 7, 8, 9]
 
 ## Project
 - **Name:** KitchenBinder
@@ -11,14 +11,16 @@
 - **CSS:** Tailwind CSS 4
 - **Component Library:** shadcn/ui (Radix primitives)
 - **Icons:** Lucide
-- **Animations:** None
-- **Current Fonts:** Inter (Google Fonts)
-- **Current Palette:** Teal primary (#0d9488), amber warning, neutral grays
+- **Animations:** Framer Motion (installed), custom keyframes (fire-flash, ticket-enter, ember-glow)
+- **Current Fonts:** Bebas Neue (headings) + Barlow (body)
+- **Current Palette:** Flame orange #E8582B, cast iron #1F1F1F, warm white #F6F3EF, copper #CC7733
 
 ## Page Inventory
 | Page | Route | File | Status |
 |------|-------|------|--------|
+| Landing Page | / | LandingPage.tsx | pending |
 | Login | /login | LoginPage.tsx | pending |
+| Onboarding | /onboarding | OnboardingPage.tsx | pending |
 | Shift (main) | /shift | ShiftPage.tsx | pending |
 | History | /history | HistoryPage.tsx | pending |
 | Shift Detail | /history/:shiftId | ShiftDetailPage.tsx | pending |
@@ -32,26 +34,25 @@
 | System Templates | /settings/templates/browse | SystemTemplateBrowsePage.tsx | pending |
 | Audit Log | /settings/audit-log | AuditLogPage.tsx | pending |
 | Add Location | /settings/add-location | AddLocationPage.tsx | pending |
-| Onboarding | /onboarding | OnboardingPage.tsx | pending |
 | Open Shift | (sub-view) | OpenShiftFlow.tsx | pending |
 | Active Shift | (sub-view) | ActiveShiftView.tsx | pending |
 | Close Shift | (sub-view) | CloseShiftFlow.tsx | pending |
 | Cross-Location Dashboard | (sub-view) | CrossLocationDashboard.tsx | pending |
 | 404 | * | NotFoundPage.tsx | pending |
-| Landing Page | / | (does not exist) | pending |
 | App Shell | (layout) | AppShell.tsx | pending |
 | Top Bar | (layout) | TopBar.tsx | pending |
 | Bottom Nav | (layout) | BottomNav.tsx | pending |
 
 ## Design Direction
-**Chosen:** Line Cook
-**Typography:** Bebas Neue (headings) + Barlow (body)
-**Primary:** #1F1F1F (cast iron black)
-**Accent:** #E8582B (flame orange-red)
-**Background:** #F6F3EF (warm white)
+**Chosen:** Butcher Paper
+**Typography:** Fraunces (headings) + Public Sans (body)
+**Primary:** #8B4513 (burnt sienna)
+**Accent:** #C8963E (golden amber)
+**Background:** #FAF6F0 (warm cream)
 **Surface:** #FFFFFF (white)
-**Foreground:** #1A1A1A (near-black)
-**Distinguishing:** #CC7733 (kitchen copper)
-**Signature:** Order-ticket-style cards with torn-edge top borders, monospaced timestamps, "fire!" flash animation on completion
+**Foreground:** #2C1810 (dark chocolate brown)
+**Distinguishing:** #C8963E (golden amber)
+**Signature:** Kraft-paper texture borders on cards, rubber-stamp status badges, wax-seal completion animation
 
-## Design System: docs/design-system.md
+## Design System
+docs/design-system.md

@@ -134,7 +134,7 @@ function RecentShiftsSection({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <h2 className="font-heading text-base text-foreground tracking-wide">RECENT SHIFTS</h2>
+        <h2 className="font-heading text-base text-foreground font-semibold">Recent shifts</h2>
         <Link to="/history" className="text-xs font-semibold text-primary hover:underline">
           See all
         </Link>
@@ -313,9 +313,9 @@ export function ShiftPage() {
         {/* Greeting */}
         <div className="flex items-start justify-between">
           <div>
-            <h1 className="font-heading text-2xl text-foreground tracking-wide">
-              {getGreeting(activeLocation.timezone).toUpperCase()}
-              {user.displayName ? `, ${user.displayName.toUpperCase()}` : ""}
+            <h1 className="font-heading text-2xl text-foreground font-semibold">
+              {getGreeting(activeLocation.timezone)}
+              {user.displayName ? `, ${user.displayName}` : ""}
             </h1>
             <p className="text-sm text-muted-foreground mt-0.5">
               {activeLocation.name || kitchenTypeLabel(activeLocation.type)}
@@ -343,7 +343,7 @@ export function ShiftPage() {
         >
           <div className="flex items-center justify-between">
             <div>
-              <p className="font-heading text-lg text-foreground tracking-wide">FIRE A SHIFT</p>
+              <p className="font-heading text-lg text-foreground font-semibold">Start a shift</p>
               <p className="text-xs text-muted-foreground mt-0.5">Open your shift checklist</p>
             </div>
             <ChevronRight className="h-5 w-5 text-primary group-hover:translate-x-0.5 transition-transform" />
