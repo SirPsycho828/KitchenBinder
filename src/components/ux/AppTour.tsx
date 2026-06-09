@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback } from "react"
+import { createContext, useContext, useState, useCallback, useEffect, useRef } from "react"
 import { Joyride, EVENTS, STATUS, type Step, type TooltipRenderProps, type EventData } from "react-joyride"
 import { useAuth } from "@/hooks/useAuth"
 
@@ -163,11 +163,24 @@ export function useTour() {
 
 export function TourProvider({ children }: { children: React.ReactNode }) {
   const { user } = useAuth()
-  const [run, setRun] = useState(() => {
-    return localStorage.getItem(TOUR_PENDING_KEY) === "true"
-  })
+  const [run, setRun] = useState(false)
+  const hasAutoStarted = useRef(false)
 
   const isTourCompleted = localStorage.getItem(TOUR_STORAGE_KEY) === "true"
+
+  // Auto-start tour for any user who hasn't completed it yet —
+  // covers both new users (via scheduleTour) and existing users
+  // who signed up before the tour feature was added.
+  useEffect(() => {
+    if (hasAutoStarted.current) return
+    if (localStorage.getItem(TOUR_STORAGE_KEY) === "true") return
+    if (!user) return
+
+    hasAutoStarted.current = true
+    localStorage.removeItem(TOUR_PENDING_KEY)
+    const timer = setTimeout(() => setRun(true), 800)
+    return () => clearTimeout(timer)
+  }, [user])
 
   const startTour = useCallback(() => {
     localStorage.removeItem(TOUR_STORAGE_KEY)
