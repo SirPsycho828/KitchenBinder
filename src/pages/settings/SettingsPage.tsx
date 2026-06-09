@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Link } from "react-router"
+import { Link, useNavigate } from "react-router"
 import { toast } from "sonner"
 import { useAuth } from "@/hooks/useAuth"
 import { useLocation } from "@/hooks/useLocation"
@@ -10,7 +10,8 @@ import {
   requestNotificationPermission,
   removeNotifications,
 } from "@/lib/notifications"
-import { ChevronRight, Plus, LogOut } from "lucide-react"
+import { ChevronRight, Plus, LogOut, Play } from "lucide-react"
+import { useTour } from "@/components/ux/AppTour"
 
 interface NavItem {
   label: string
@@ -58,6 +59,8 @@ export function SettingsPage() {
   const { user, signOut } = useAuth()
   const { activeLocation } = useLocation()
   const [exportBinderOpen, setExportBinderOpen] = useState(false)
+  const { startTour } = useTour()
+  const navigate = useNavigate()
 
   const links = user?.role === "owner" ? ownerLinks : staffLinks
   const isOwner = user?.role === "owner"
@@ -145,6 +148,23 @@ export function SettingsPage() {
               />
             </button>
           </div>
+        </div>
+
+        <div className="rounded-[6px] border border-border bg-card overflow-hidden">
+          <button
+            type="button"
+            onClick={() => {
+              navigate("/shift")
+              startTour()
+            }}
+            className="w-full flex items-center justify-between px-4 py-4 hover:bg-muted/50 active:bg-muted transition-colors text-left"
+          >
+            <div className="flex flex-col gap-0.5">
+              <span className="text-sm font-medium text-foreground">Replay App Tour</span>
+              <span className="text-xs text-muted-foreground">Walk through the app's main features</span>
+            </div>
+            <Play className="w-4 h-4 text-muted-foreground/40 shrink-0 ml-3" />
+          </button>
         </div>
 
         <div className="pt-4">

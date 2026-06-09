@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react"
 import { useNavigate, Navigate } from "react-router"
 import { writeBatch, doc, setDoc, collection, serverTimestamp } from "firebase/firestore"
 import { toast } from "sonner"
+import { scheduleTour } from "@/components/ux/AppTour"
 import { db, auth } from "@/lib/firebase"
 import { useAuth } from "@/hooks/useAuth"
 import { getSystemTemplatesForOnboarding } from "@/services/templates"
@@ -120,6 +121,7 @@ export function OnboardingPage() {
       })
 
       await batch.commit()
+      scheduleTour()
       await refreshUser()
       navigate("/shift", { replace: true })
     } catch {

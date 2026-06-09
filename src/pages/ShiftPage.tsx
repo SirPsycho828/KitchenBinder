@@ -373,6 +373,7 @@ export function ShiftPage() {
         {/* Start Shift CTA */}
         <button
           type="button"
+          data-tour="start-shift"
           onClick={() => setShowOpenShiftFlow(true)}
           className="w-full text-left rounded-[6px] border-l-4 border-l-primary border border-border bg-card p-4 hover:shadow-md transition-all group"
         >
