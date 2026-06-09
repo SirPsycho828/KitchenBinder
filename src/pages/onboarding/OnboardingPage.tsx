@@ -1,14 +1,17 @@
 import { useState, useEffect, useRef } from "react"
-import { useNavigate, Navigate } from "react-router"
+import { useNavigate, Navigate, useSearchParams } from "react-router"
 import { writeBatch, doc, setDoc, collection, serverTimestamp } from "firebase/firestore"
 import { toast } from "sonner"
 import { scheduleTour } from "@/components/ux/AppTour"
 import { db, auth } from "@/lib/firebase"
 import { useAuth } from "@/hooks/useAuth"
 import { getSystemTemplatesForOnboarding } from "@/services/templates"
+import { WelcomeStep } from "./WelcomeStep"
+import { NameStep } from "./NameStep"
 import { KitchenTypeStep } from "./KitchenTypeStep"
 import { CityStep } from "./CityStep"
 import { TemplatePickStep } from "./TemplatePickStep"
+import { DoneStep } from "./DoneStep"
 import type { KitchenType, CityCode, Template } from "@/types"
 
 const CITY_TIMEZONE_MAP: Record<CityCode, string> = {
@@ -20,11 +23,19 @@ const CITY_TIMEZONE_MAP: Record<CityCode, string> = {
   generic: "America/Chicago",
 } as const
 
+type WizardStep = "welcome" | 1 | 2 | 3 | 4 | "done"
+
+const STEP_LABELS = ["Name", "Kitchen", "City", "Template"]
+const TOTAL_DATA_STEPS = 4
+
 export function OnboardingPage() {
   const { firebaseUser, user, loading, refreshUser } = useAuth()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const isRestart = searchParams.get("mode") === "restart"
 
-  const [step, setStep] = useState<1 | 2 | 3>(1)
+  const [step, setStep] = useState<WizardStep>("welcome")
+  const [displayName, setDisplayName] = useState("")
   const [kitchenType, setKitchenType] = useState<KitchenType | null>(null)
   const [cityCode, setCityCode] = useState<CityCode | null>(null)
   const [selectedTemplateId, setSelectedTemplateId] = useState<string | null>(null)
@@ -33,7 +44,7 @@ export function OnboardingPage() {
   const templatesCache = useRef<Template[]>([])
 
   useEffect(() => {
-    if (step === 3 && kitchenType && cityCode) {
+    if (step === 4 && kitchenType && cityCode) {
       getSystemTemplatesForOnboarding(kitchenType, cityCode)
         .then((results) => {
           templatesCache.current = results
@@ -44,7 +55,8 @@ export function OnboardingPage() {
     }
   }, [step, kitchenType, cityCode])
 
-  if (!loading && user) {
+  // Redirect existing users (unless restarting wizard)
+  if (!loading && user && !isRestart) {
     return <Navigate to="/shift" replace />
   }
 
@@ -85,7 +97,7 @@ export function OnboardingPage() {
       await setDoc(doc(db, "users", uid), {
         phone,
         email,
-        displayName: "",
+        displayName: displayName.trim(),
         role: "owner",
         locationIds: [locationRef.id],
         activeLocationId: locationRef.id,
@@ -123,7 +135,7 @@ export function OnboardingPage() {
       await batch.commit()
       scheduleTour()
       await refreshUser()
-      navigate("/shift", { replace: true })
+      setStep("done")
     } catch {
       toast.error("Something went wrong. Tap to retry.", {
         action: {
@@ -136,6 +148,38 @@ export function OnboardingPage() {
     }
   }
 
+  // --- Welcome screen (full-screen, primary bg) ---
+  if (step === "welcome") {
+    // Restart mode: welcome → done (skip data entry)
+    return (
+      <div className="h-dvh flex flex-col bg-primary">
+        <div className="flex-1 flex items-center justify-center">
+          <WelcomeStep
+            isRestart={isRestart}
+            onNext={() => setStep(isRestart ? "done" : 1)}
+          />
+        </div>
+      </div>
+    )
+  }
+
+  // --- Done screen (full-screen, background bg) ---
+  if (step === "done") {
+    return (
+      <div className="h-dvh flex flex-col bg-background">
+        <div className="flex-1 flex items-center justify-center">
+          <DoneStep
+            isRestart={isRestart}
+            onFinish={() => navigate("/shift", { replace: true })}
+          />
+        </div>
+      </div>
+    )
+  }
+
+  // --- Data entry steps 1–4 ---
+  const numericStep = step as number
+
   return (
     <div className="h-dvh flex flex-col bg-primary">
       {/* Header */}
@@ -144,28 +188,28 @@ export function OnboardingPage() {
           Set up your kitchen
         </h1>
         <p className="text-white/60 text-sm mt-1">
-          Step {step} of 3
+          Step {numericStep} of {TOTAL_DATA_STEPS}
         </p>
       </div>
 
       {/* Progress bar */}
       <div className="px-6 pb-6 space-y-2">
         <div className="flex gap-1.5">
-          {[1, 2, 3].map((s) => (
+          {Array.from({ length: TOTAL_DATA_STEPS }, (_, i) => (
             <div
-              key={s}
+              key={i}
               className={`h-1 flex-1 rounded-full transition-colors duration-300 ${
-                s <= step ? "bg-accent" : "bg-white/20"
+                i + 1 <= numericStep ? "bg-accent" : "bg-white/20"
               }`}
             />
           ))}
         </div>
         <div className="flex text-xs">
-          {(["Kitchen Type", "City", "Template"] as const).map((label, i) => (
+          {STEP_LABELS.map((label, i) => (
             <div
               key={label}
               className={`flex-1 text-center transition-colors duration-300 ${
-                i + 1 <= step ? "text-white/90" : "text-white/30"
+                i + 1 <= numericStep ? "text-white/90" : "text-white/30"
               }`}
             >
               {label}
@@ -178,23 +222,33 @@ export function OnboardingPage() {
       <div className="flex-1 bg-background rounded-t-[12px] overflow-y-auto">
         <div className="max-w-md mx-auto">
           {step === 1 && (
-            <KitchenTypeStep
-              value={kitchenType}
-              onChange={setKitchenType}
+            <NameStep
+              value={displayName}
+              onChange={setDisplayName}
               onNext={() => setStep(2)}
+              onBack={() => setStep("welcome")}
             />
           )}
 
-          {step === 2 && cityCode !== undefined && (
-            <CityStep
-              value={cityCode}
-              onChange={setCityCode}
+          {step === 2 && (
+            <KitchenTypeStep
+              value={kitchenType}
+              onChange={setKitchenType}
               onNext={() => setStep(3)}
               onBack={() => setStep(1)}
             />
           )}
 
-          {step === 3 && kitchenType && cityCode && (
+          {step === 3 && cityCode !== undefined && (
+            <CityStep
+              value={cityCode}
+              onChange={setCityCode}
+              onNext={() => setStep(4)}
+              onBack={() => setStep(2)}
+            />
+          )}
+
+          {step === 4 && kitchenType && cityCode && (
             <TemplatePickStep
               kitchenType={kitchenType}
               cityCode={cityCode}
@@ -203,7 +257,7 @@ export function OnboardingPage() {
               onSubmit={handleSubmit}
               onBack={() => {
                 setSelectedTemplateId(null)
-                setStep(2)
+                setStep(3)
               }}
             />
           )}
