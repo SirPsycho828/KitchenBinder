@@ -3,10 +3,10 @@ import { ClipboardCheck, Clock, ShieldCheck, Settings } from "lucide-react"
 import { useAuth } from "@/hooks/useAuth"
 
 const tabs = [
-  { to: "/shift", icon: ClipboardCheck, label: "Shift", roles: ["owner", "staff"] },
-  { to: "/history", icon: Clock, label: "History", roles: ["owner", "staff"] },
-  { to: "/credentials", icon: ShieldCheck, label: "Creds", roles: ["owner", "staff"] },
-  { to: "/settings", icon: Settings, label: "Settings", roles: ["owner"] },
+  { to: "/shift", icon: ClipboardCheck, label: "Shift", roles: ["owner", "staff"], tourId: "shift-tab" },
+  { to: "/history", icon: Clock, label: "History", roles: ["owner", "staff"], tourId: "history-tab" },
+  { to: "/credentials", icon: ShieldCheck, label: "Creds", roles: ["owner", "staff"], tourId: "credentials-tab" },
+  { to: "/settings", icon: Settings, label: "Settings", roles: ["owner"], tourId: "settings-tab" },
 ] as const
 
 export function BottomNav() {
@@ -23,6 +23,7 @@ export function BottomNav() {
         <NavLink
           key={tab.to}
           to={tab.to}
+          data-tour={tab.tourId}
           className={({ isActive }) =>
             `flex-1 flex flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors duration-150 ${
               isActive
