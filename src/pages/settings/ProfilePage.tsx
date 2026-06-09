@@ -114,7 +114,7 @@ export function ProfilePage() {
           <p className="text-sm text-foreground mt-1">
             {user?.phone ? formatPhone(user.phone) : "—"}
           </p>
-          <p className="text-xs text-muted-foreground">Phone number cannot be changed</p>
+          <p className="text-xs text-muted-foreground">Phone number is tied to your sign-in method and can't be changed here.</p>
         </div>
 
         {/* Staff-only: Leave kitchen */}

@@ -9,7 +9,9 @@ import { NamePromptCard } from "@/components/NamePromptCard"
 import { OpenShiftFlow } from "@/pages/shift/OpenShiftFlow"
 import { ActiveShiftView } from "@/pages/shift/ActiveShiftView"
 import { CrossLocationDashboard } from "@/pages/CrossLocationDashboard"
-import { ChevronRight, AlertTriangle, Clock as ClockIcon, MapPin } from "lucide-react"
+import { ChevronRight, AlertTriangle, Clock as ClockIcon, MapPin, Users, FileText } from "lucide-react"
+import { NextStepCard } from "@/components/ux/NextStepCard"
+import { GuidanceTip } from "@/components/ux/GuidanceTip"
 import type { Shift, Credential, CredentialType, User } from "@/types"
 
 const KITCHEN_TYPE_LABELS: Record<string, string> = {
@@ -333,7 +335,40 @@ export function ShiftPage() {
           </div>
         </div>
 
+        {user.role === "staff" && (
+          <GuidanceTip id="staff-welcome">
+            Tap "Start a shift" to open your daily checklist. Complete each item with readings and photos — your manager will review them in the shift history.
+          </GuidanceTip>
+        )}
+
         {showNamePrompt && <NamePromptCard />}
+
+        {/* Setup guidance for new owners */}
+        {user.role === "owner" && recentShifts.length === 0 && (
+          <div className="space-y-2">
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Getting started</p>
+            {!activeLocation.name && (
+              <NextStepCard
+                title="Name your kitchen"
+                description="Help your team identify this location"
+                to="/settings/location"
+                icon={<MapPin className="h-4 w-4" />}
+              />
+            )}
+            <NextStepCard
+              title="Invite your staff"
+              description="Add team members so they can log shifts"
+              to="/settings/staff"
+              icon={<Users className="h-4 w-4" />}
+            />
+            <NextStepCard
+              title="Review your template"
+              description="Customize the checklist items for your shifts"
+              to="/settings/templates"
+              icon={<FileText className="h-4 w-4" />}
+            />
+          </div>
+        )}
 
         {/* Start Shift CTA */}
         <button

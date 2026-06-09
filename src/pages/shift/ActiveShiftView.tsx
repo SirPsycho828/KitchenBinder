@@ -3,6 +3,7 @@ import { subscribeToLogEntries } from "@/services/logEntries"
 import { LogEntryItem } from "@/components/shift/LogEntryItem"
 import { CloseShiftFlow } from "@/pages/shift/CloseShiftFlow"
 import { Button } from "@/components/ui/button"
+import { GuidanceTip } from "@/components/ux/GuidanceTip"
 import type { Shift, LogEntry, LogEntryType } from "@/types"
 
 interface ActiveShiftViewProps {
@@ -131,6 +132,13 @@ export function ActiveShiftView({
           </div>
         </div>
       </div>
+
+      {/* UX-008: First-shift guidance tip */}
+      {!readOnly && (
+        <GuidanceTip id="active-shift-help">
+          Tap each item to mark it complete. Add temperature readings, notes, or photos as evidence. Flagged items are highlighted for review.
+        </GuidanceTip>
+      )}
 
       {/* Sections */}
       <div className="flex-1 overflow-y-auto pb-20">

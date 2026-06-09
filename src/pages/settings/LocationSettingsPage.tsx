@@ -219,6 +219,7 @@ export function LocationSettingsPage() {
               </option>
             ))}
           </select>
+          <p className="text-xs text-muted-foreground mt-1">Determines which inspection templates are available.</p>
         </div>
 
         {/* Address */}
@@ -256,6 +257,7 @@ export function LocationSettingsPage() {
               </option>
             ))}
           </select>
+          <p className="text-xs text-muted-foreground mt-1">Used for shift timestamps and credential expiration checks.</p>
         </div>
       </div>
     </div>

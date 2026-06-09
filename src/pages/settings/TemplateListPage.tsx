@@ -7,6 +7,7 @@ import { getTemplatesForLocation } from "@/services/templates"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card } from "@/components/ui/card"
+import { GuidanceTip } from "@/components/ux/GuidanceTip"
 import type { Template } from "@/types"
 
 async function getAllTemplatesForLocation(locationId: string) {
@@ -133,6 +134,13 @@ export function TemplateListPage() {
             </div>
           )}
         </section>
+
+        {/* Guidance tip: prompt user to start a shift once templates exist */}
+        {activeTemplates.length > 0 && (
+          <GuidanceTip id="templates-start-shift">
+            Your templates are ready. Head to the Shift tab to start logging with one of them.
+          </GuidanceTip>
+        )}
 
         {/* Show inactive toggle */}
         <div className="flex items-center gap-2">

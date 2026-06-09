@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react"
-import { useNavigate } from "react-router"
+import { useNavigate, Link } from "react-router"
+import { AlertTriangle } from "lucide-react"
 import { toast } from "sonner"
 import { getTemplatesForLocation, getTemplate } from "@/services/templates"
 import { getCredentialsForUser } from "@/services/credentials"
@@ -139,10 +140,19 @@ export function OpenShiftFlow({
   // --- Blocking: staff with expired credential ---
   if (expiredCredential && userRole === "staff") {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center px-6 text-center gap-3">
-        <p className="text-sm font-medium text-destructive">
-          You have an expired credential. Contact your manager.
-        </p>
+      <div className="flex-1 flex flex-col items-center justify-center px-6 text-center gap-4">
+        <div className="h-12 w-12 rounded-[6px] bg-destructive/10 flex items-center justify-center">
+          <AlertTriangle className="h-6 w-6 text-destructive" />
+        </div>
+        <div>
+          <p className="text-sm font-semibold text-destructive">Expired credential</p>
+          <p className="text-xs text-muted-foreground mt-1">
+            You can't open a shift until your credentials are renewed. Check your status or ask your manager to override.
+          </p>
+        </div>
+        <Link to="/credentials" className="text-sm font-semibold text-primary hover:underline">
+          View your credentials
+        </Link>
       </div>
     )
   }
@@ -219,9 +229,7 @@ export function OpenShiftFlow({
     <div className="flex-1 flex flex-col px-4 pt-6 pb-8 gap-6">
       <div>
         <h1 className="text-xl font-semibold">Start a Shift</h1>
-        {templates.length > 1 && (
-          <p className="text-sm text-muted-foreground mt-1">Pick a checklist</p>
-        )}
+        <p className="text-sm text-muted-foreground mt-1">Pick a checklist template to start logging. All items will be timestamped.</p>
       </div>
 
       {templates.length === 0 ? (

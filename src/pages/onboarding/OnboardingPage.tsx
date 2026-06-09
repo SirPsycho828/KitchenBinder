@@ -147,15 +147,29 @@ export function OnboardingPage() {
       </div>
 
       {/* Progress bar */}
-      <div className="flex gap-1.5 px-6 pb-6">
-        {[1, 2, 3].map((s) => (
-          <div
-            key={s}
-            className={`h-1 flex-1 rounded-full transition-colors duration-300 ${
-              s <= step ? "bg-accent" : "bg-white/20"
-            }`}
-          />
-        ))}
+      <div className="px-6 pb-6 space-y-2">
+        <div className="flex gap-1.5">
+          {[1, 2, 3].map((s) => (
+            <div
+              key={s}
+              className={`h-1 flex-1 rounded-full transition-colors duration-300 ${
+                s <= step ? "bg-accent" : "bg-white/20"
+              }`}
+            />
+          ))}
+        </div>
+        <div className="flex text-xs">
+          {(["Kitchen Type", "City", "Template"] as const).map((label, i) => (
+            <div
+              key={label}
+              className={`flex-1 text-center transition-colors duration-300 ${
+                i + 1 <= step ? "text-white/90" : "text-white/30"
+              }`}
+            >
+              {label}
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* Content area */}

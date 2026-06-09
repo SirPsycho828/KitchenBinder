@@ -404,7 +404,7 @@ export function TemplateEditPage() {
                               minValue: e.target.value ? Number(e.target.value) : null,
                             })
                           }
-                          placeholder="Optional"
+                          placeholder="e.g. 35"
                         />
                       </div>
                       <div className="flex flex-col gap-1.5 flex-1">
@@ -419,7 +419,7 @@ export function TemplateEditPage() {
                               maxValue: e.target.value ? Number(e.target.value) : null,
                             })
                           }
-                          placeholder="Optional"
+                          placeholder="e.g. 41"
                         />
                       </div>
                     </div>

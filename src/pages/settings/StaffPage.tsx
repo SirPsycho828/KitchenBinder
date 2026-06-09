@@ -9,6 +9,8 @@ import { InviteStaffDialog } from "@/components/InviteStaffDialog"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import type { User, StaffInvite } from "@/types"
+import { PageIntro } from "@/components/ux/PageIntro"
+import { GuidanceTip } from "@/components/ux/GuidanceTip"
 
 function formatPhone(raw: string): string {
   const digits = raw.replace(/\D/g, "")
@@ -122,6 +124,10 @@ export function StaffPage() {
           <h1 className="text-xl font-semibold text-foreground">Staff</h1>
         </div>
 
+        <PageIntro>
+          Invite team members by phone number. They'll sign in with the same number to join your kitchen automatically.
+        </PageIntro>
+
         {/* Invite button */}
         <div>
           {atCapacity ? (
@@ -135,6 +141,11 @@ export function StaffPage() {
             >
               + Invite Staff Member
             </Button>
+          )}
+          {!atCapacity && totalCount > 0 && (
+            <p className="text-xs text-muted-foreground text-center mt-1">
+              {staff.length} active{invites.length > 0 ? `, ${invites.length} pending` : ""} · {20 - totalCount} spots remaining
+            </p>
           )}
         </div>
 
@@ -217,6 +228,12 @@ export function StaffPage() {
               ))}
             </div>
           </section>
+        )}
+
+        {invites.length > 0 && (
+          <GuidanceTip id="staff-invite-instructions">
+            Tell invited staff to download KitchenBinder and sign in with the same phone number you used. They'll be added automatically.
+          </GuidanceTip>
         )}
       </div>
 

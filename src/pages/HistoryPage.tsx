@@ -152,6 +152,7 @@ export function HistoryPage() {
         <h1 className="font-heading text-2xl text-foreground font-semibold">History</h1>
         <p className="text-sm text-muted-foreground mt-0.5">
           {isOwner ? "All closed shifts" : "Your closed shifts"}
+          {!loading && shifts.length > 0 && ` \u00B7 ${shifts.length} loaded`}
         </p>
       </div>
 
