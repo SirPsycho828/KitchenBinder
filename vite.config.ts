@@ -20,8 +20,8 @@ export default defineConfig({
         name: "KitchenBinder",
         short_name: "KitchenBinder",
         description: "Kitchen compliance made simple",
-        theme_color: "#0d9488",
-        background_color: "#fafafa",
+        theme_color: "#8B4513",
+        background_color: "#FAF6F0",
         display: "standalone",
         start_url: "/",
         icons: [

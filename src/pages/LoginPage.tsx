@@ -146,6 +146,15 @@ export function LoginPage() {
     }
   }
 
+  // Show spinner while auth state is resolving
+  if (authLoading || firebaseUser) {
+    return (
+      <div className="h-dvh flex items-center justify-center bg-background">
+        <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full" />
+      </div>
+    )
+  }
+
   const stepTitle: Record<Step, string> = {
     choose: "Sign in to your kitchen",
     phone: "Enter your phone number",
@@ -156,29 +165,29 @@ export function LoginPage() {
   }
 
   return (
-    <div className="min-h-dvh flex flex-col">
-      {/* Brand header with background photo */}
-      <div className="relative pt-16 pb-8 text-center">
+    <div className="min-h-dvh flex flex-col bg-background">
+      {/* Brand header with warm photo */}
+      <div className="relative pt-16 pb-10 text-center">
         <div className="absolute inset-0">
           <img
             src="/images/auth-bg.jpg"
             alt=""
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-cast-iron/80" />
+          <div className="absolute inset-0 bg-gradient-to-b from-primary/70 via-primary/50 to-background" />
         </div>
         <div className="relative">
-          <h1 className="font-heading text-4xl text-cast-iron-foreground tracking-wide">
-            KITCHENBINDER
+          <h1 className="font-heading text-3xl text-white font-semibold">
+            KitchenBinder
           </h1>
-          <p className="text-cast-iron-foreground/50 text-sm mt-1">
-            Kitchen compliance, line speed
+          <p className="text-white/70 text-sm mt-1">
+            Compliance, crafted
           </p>
         </div>
       </div>
 
       {/* Auth card */}
-      <div className="flex-1 bg-background rounded-t-[12px] px-6 pt-8 pb-12">
+      <div className="flex-1 px-6 pt-6 pb-12">
         <AnimatePresence mode="wait">
           <motion.div
             key={step}
@@ -188,8 +197,8 @@ export function LoginPage() {
             transition={{ duration: 0.2 }}
             className="max-w-sm mx-auto"
           >
-            <h2 className="font-heading text-2xl text-foreground mb-6">
-              {stepTitle[step].toUpperCase()}
+            <h2 className="font-heading text-2xl text-foreground font-semibold mb-6">
+              {stepTitle[step]}
             </h2>
 
             {step === "choose" && (
@@ -197,7 +206,7 @@ export function LoginPage() {
                 <Button
                   type="button"
                   variant="outline"
-                  className="w-full h-12 gap-2 rounded-[4px] border-border text-foreground font-medium"
+                  className="w-full h-12 gap-2 rounded-[6px] border-border text-foreground font-medium"
                   onClick={handleGoogleSignIn}
                   disabled={loading}
                 >
@@ -214,15 +223,15 @@ export function LoginPage() {
                   <div className="absolute inset-0 flex items-center">
                     <span className="w-full border-t border-border" />
                   </div>
-                  <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-background px-3 text-muted-foreground tracking-wider">or</span>
+                  <div className="relative flex justify-center text-xs">
+                    <span className="bg-background px-3 text-muted-foreground">or</span>
                   </div>
                 </div>
 
                 <Button
                   type="button"
                   variant="outline"
-                  className="w-full h-12 rounded-[4px] border-border text-foreground font-medium"
+                  className="w-full h-12 rounded-[6px] border-border text-foreground font-medium"
                   onClick={() => { setStep("email"); setError("") }}
                 >
                   Continue with Email
@@ -231,7 +240,7 @@ export function LoginPage() {
                 <Button
                   type="button"
                   variant="outline"
-                  className="w-full h-12 rounded-[4px] border-border text-foreground font-medium"
+                  className="w-full h-12 rounded-[6px] border-border text-foreground font-medium"
                   onClick={() => { setStep("phone"); setError("") }}
                 >
                   Continue with Phone
@@ -250,12 +259,12 @@ export function LoginPage() {
                     placeholder="(555) 123-4567"
                     value={formatPhoneForDisplay(phone)}
                     onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
-                    className="text-base h-12 rounded-[4px]"
+                    className="text-base h-12 rounded-[6px]"
                     autoFocus
                   />
                 </div>
                 {error && <p className="text-sm text-destructive">{error}</p>}
-                <Button type="submit" className="w-full h-12 rounded-[4px] bg-primary text-primary-foreground font-semibold" disabled={loading}>
+                <Button type="submit" className="w-full h-12 rounded-[6px] bg-primary text-primary-foreground font-semibold" disabled={loading}>
                   {loading ? "Sending..." : "Send Code"}
                 </Button>
                 <button
@@ -279,12 +288,12 @@ export function LoginPage() {
                   placeholder="000000"
                   value={code}
                   onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                  className="text-base text-center tracking-[0.3em] h-12 rounded-[4px] font-mono"
+                  className="text-base text-center tracking-[0.3em] h-12 rounded-[6px] font-mono"
                   maxLength={6}
                   autoFocus
                 />
                 {error && <p className="text-sm text-destructive">{error}</p>}
-                <Button type="submit" className="w-full h-12 rounded-[4px] bg-primary text-primary-foreground font-semibold" disabled={loading}>
+                <Button type="submit" className="w-full h-12 rounded-[6px] bg-primary text-primary-foreground font-semibold" disabled={loading}>
                   {loading ? "Verifying..." : "Verify Code"}
                 </Button>
                 <div className="flex items-center justify-between">
@@ -314,11 +323,11 @@ export function LoginPage() {
                   placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="text-base h-12 rounded-[4px]"
+                  className="text-base h-12 rounded-[6px]"
                   autoFocus
                 />
                 {error && <p className="text-sm text-destructive">{error}</p>}
-                <Button type="submit" className="w-full h-12 rounded-[4px] bg-primary text-primary-foreground font-semibold" disabled={loading}>
+                <Button type="submit" className="w-full h-12 rounded-[6px] bg-primary text-primary-foreground font-semibold" disabled={loading}>
                   {loading ? "Sending..." : "Send Sign-in Link"}
                 </Button>
                 <button
@@ -333,7 +342,7 @@ export function LoginPage() {
 
             {step === "email-sent" && (
               <div className="space-y-4">
-                <div className="bg-success/10 border border-success/20 rounded-[4px] p-4">
+                <div className="bg-success/10 border border-success/20 rounded-[6px] p-4">
                   <p className="text-sm text-foreground">
                     We sent a sign-in link to <span className="font-semibold">{email}</span>.
                     Click the link in the email to sign in.
@@ -360,7 +369,7 @@ export function LoginPage() {
 
             {step === "email-confirm" && (
               <form onSubmit={handleCompleteEmailLink} className="space-y-4">
-                <div className="bg-primary/10 border border-primary/20 rounded-[4px] p-4">
+                <div className="bg-primary/10 border border-primary/20 rounded-[6px] p-4">
                   <p className="text-sm text-foreground">
                     To complete sign-in, enter the email address you used to request the link.
                   </p>
@@ -370,11 +379,11 @@ export function LoginPage() {
                   placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="text-base h-12 rounded-[4px]"
+                  className="text-base h-12 rounded-[6px]"
                   autoFocus
                 />
                 {error && <p className="text-sm text-destructive">{error}</p>}
-                <Button type="submit" className="w-full h-12 rounded-[4px] bg-primary text-primary-foreground font-semibold" disabled={loading}>
+                <Button type="submit" className="w-full h-12 rounded-[6px] bg-primary text-primary-foreground font-semibold" disabled={loading}>
                   {loading ? "Signing in..." : "Complete Sign-in"}
                 </Button>
                 <button

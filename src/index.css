@@ -2,56 +2,56 @@
 
 @theme {
   /* Typography */
-  --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
-  --font-heading: "Bebas Neue", Impact, sans-serif;
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Fraunces", Georgia, serif;
 
   /* Colors — Core */
-  --color-primary: oklch(0.55 0.19 25);
+  --color-primary: #8B4513;
   --color-primary-foreground: #FFFFFF;
-  --color-secondary: #EEEBE7;
-  --color-secondary-foreground: #1A1A1A;
-  --color-accent: #CC7733;
-  --color-accent-foreground: #FFFFFF;
+  --color-secondary: #EDE8E1;
+  --color-secondary-foreground: #2C1810;
+  --color-accent: #C8963E;
+  --color-accent-foreground: #2C1810;
 
   /* Colors — Surfaces */
-  --color-background: #F6F3EF;
-  --color-foreground: #1A1A1A;
+  --color-background: #FAF6F0;
+  --color-foreground: #2C1810;
   --color-card: #FFFFFF;
-  --color-card-foreground: #1A1A1A;
-  --color-muted: #E8E3DD;
-  --color-muted-foreground: #6B6560;
+  --color-card-foreground: #2C1810;
+  --color-muted: #D9D2C9;
+  --color-muted-foreground: #7A6F63;
 
   /* Colors — Borders */
-  --color-border: #D4CEC7;
-  --color-input: #D4CEC7;
-  --color-ring: oklch(0.55 0.19 25);
+  --color-border: #D4CCC2;
+  --color-input: #D4CCC2;
+  --color-ring: #C8963E;
 
   /* Colors — Semantic */
-  --color-destructive: #DC2626;
+  --color-destructive: #C53030;
   --color-destructive-foreground: #FFFFFF;
-  --color-success: #16A34A;
+  --color-success: #2F855A;
   --color-success-light: #f0fdf4;
-  --color-warning: #CC7733;
+  --color-warning: #C8963E;
   --color-warning-light: #FEF7ED;
-  --color-error: #DC2626;
+  --color-error: #C53030;
   --color-error-light: #fef2f2;
 
   /* Colors — Brand Extensions */
-  --color-cast-iron: #1F1F1F;
-  --color-cast-iron-foreground: #F6F3EF;
-  --color-flame: oklch(0.55 0.19 25);
+  --color-kraft: #C4B49A;
+  --color-kraft-foreground: #2C1810;
+  --color-sienna: #8B4513;
 
   /* Radius */
-  --radius-sm: 2px;
-  --radius-md: 4px;
-  --radius-lg: 6px;
-  --radius-xl: 8px;
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
 
   /* Shadows */
-  --shadow-sm: 0 1px 2px rgba(26, 26, 26, 0.06);
-  --shadow-md: 0 2px 8px rgba(26, 26, 26, 0.1);
-  --shadow-lg: 0 8px 24px rgba(26, 26, 26, 0.12);
-  --shadow-xl: 0 16px 40px rgba(26, 26, 26, 0.16);
+  --shadow-sm: 0 1px 3px rgba(44, 24, 16, 0.06);
+  --shadow-md: 0 3px 10px rgba(44, 24, 16, 0.08);
+  --shadow-lg: 0 8px 24px rgba(44, 24, 16, 0.1);
+  --shadow-xl: 0 16px 40px rgba(44, 24, 16, 0.14);
 }
 
 /* Base styles */
@@ -65,40 +65,39 @@ body {
 
 h1, h2, h3, h4 {
   font-family: var(--font-heading);
-  text-transform: uppercase;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.01em;
 }
 
-/* Signature animation: fire flash on check completion */
-@keyframes fire-flash {
-  0% { transform: scale(1); opacity: 0.6; }
-  50% { transform: scale(1.3); opacity: 0.3; }
-  100% { transform: scale(1); opacity: 0; }
+/* Signature animation: wax seal on check completion */
+@keyframes wax-seal {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(200, 150, 62, 0.5); }
+  50% { transform: scale(1.4); box-shadow: 0 0 0 8px rgba(200, 150, 62, 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(200, 150, 62, 0); }
 }
 
-/* Ticket card entrance */
-@keyframes ticket-enter {
-  from { transform: translateY(-8px); opacity: 0; }
+/* Rubber stamp entrance for badges */
+@keyframes rubber-stamp {
+  0% { transform: scale(1.15) rotate(-2deg); opacity: 0.6; }
+  60% { transform: scale(0.98) rotate(0.5deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+/* Paper unfold card entrance */
+@keyframes paper-unfold {
+  from { transform: translateY(-6px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
 }
 
-/* Ember glow on status badge */
-@keyframes ember-glow {
-  0% { box-shadow: 0 0 0 0 oklch(0.55 0.19 25 / 0.5); }
-  70% { box-shadow: 0 0 0 8px oklch(0.55 0.19 25 / 0); }
-  100% { box-shadow: 0 0 0 0 oklch(0.55 0.19 25 / 0); }
+.animate-wax-seal {
+  animation: wax-seal 350ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
 
-.animate-fire-flash {
-  animation: fire-flash 300ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+.animate-rubber-stamp {
+  animation: rubber-stamp 250ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
 
-.animate-ticket-enter {
-  animation: ticket-enter 350ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-
-.animate-ember-glow {
-  animation: ember-glow 600ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+.animate-paper-unfold {
+  animation: paper-unfold 300ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 /* Focus-visible for accessibility */

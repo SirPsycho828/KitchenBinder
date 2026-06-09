@@ -149,9 +149,10 @@ export function HistoryPage() {
     <div className="flex-1 flex flex-col overflow-y-auto">
       {/* Header */}
       <div className="px-4 pt-4 pb-3">
-        <h1 className="font-heading text-2xl text-foreground tracking-wide">HISTORY</h1>
+        <h1 className="font-heading text-2xl text-foreground font-semibold">History</h1>
         <p className="text-sm text-muted-foreground mt-0.5">
           {isOwner ? "All closed shifts" : "Your closed shifts"}
+          {!loading && shifts.length > 0 && ` \u00B7 ${shifts.length} loaded`}
         </p>
       </div>
 
@@ -161,7 +162,7 @@ export function HistoryPage() {
           <div className="h-14 w-14 rounded-[6px] bg-muted flex items-center justify-center mb-4">
             <ClipboardCheck className="h-7 w-7 text-muted-foreground" />
           </div>
-          <p className="font-heading text-lg text-foreground">NO SHIFTS YET</p>
+          <p className="font-heading text-lg text-foreground font-semibold">No shifts yet</p>
           <p className="text-xs text-muted-foreground mt-1">
             Closed shifts will appear here
           </p>
@@ -182,7 +183,7 @@ export function HistoryPage() {
             <div className="px-4 py-4">
               <Button
                 variant="outline"
-                className="w-full rounded-[4px] border-border"
+                className="w-full rounded-[6px] border-border"
                 onClick={handleLoadMore}
                 disabled={loadingMore}
               >

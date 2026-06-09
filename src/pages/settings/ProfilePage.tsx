@@ -88,7 +88,7 @@ export function ProfilePage() {
           <div className="space-y-1">
             <label
               htmlFor="displayName"
-              className="text-xs font-medium text-muted-foreground uppercase tracking-wide"
+              className="text-xs font-semibold text-muted-foreground"
             >
               Display Name
             </label>
@@ -108,13 +108,13 @@ export function ProfilePage() {
 
         {/* Phone Number */}
         <div className="rounded-[6px] border border-border bg-card p-4 space-y-1">
-          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+          <span className="text-xs font-semibold text-muted-foreground">
             Phone Number
           </span>
           <p className="text-sm text-foreground mt-1">
             {user?.phone ? formatPhone(user.phone) : "—"}
           </p>
-          <p className="text-xs text-muted-foreground">Phone number cannot be changed</p>
+          <p className="text-xs text-muted-foreground">Phone number is tied to your sign-in method and can't be changed here.</p>
         </div>
 
         {/* Staff-only: Leave kitchen */}

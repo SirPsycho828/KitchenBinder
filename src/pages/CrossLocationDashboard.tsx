@@ -93,7 +93,7 @@ function LocationStatusCard({
           <div className="flex items-center gap-2">
             <span
               className={`inline-block h-2.5 w-2.5 rounded-full shrink-0 ${
-                activeShift ? "bg-green-500" : "bg-neutral-300"
+                activeShift ? "bg-green-500" : "bg-muted"
               }`}
               title={activeShift ? "Shift active" : "No active shift"}
             />

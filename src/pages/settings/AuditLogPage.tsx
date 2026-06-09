@@ -4,6 +4,8 @@ import { useLocation } from "@/hooks/useLocation"
 import { getOverridesForLocation } from "@/services/overrides"
 import { getCredentialsForLocation } from "@/services/credentials"
 import { getUsersForLocation } from "@/services/users"
+import { PageIntro } from "@/components/ux/PageIntro"
+import { ShieldCheck } from "lucide-react"
 import type { Override } from "@/types"
 
 const REASON_LABELS: Record<string, string> = {
@@ -110,10 +112,26 @@ export function AuditLogPage() {
           <h1 className="text-xl font-semibold text-foreground">Override Audit Log</h1>
         </div>
 
+        {/* UX-010: Page intro */}
+        <PageIntro>
+          When a shift is opened with expired credentials, the owner records an override. This log tracks every override for compliance records.
+        </PageIntro>
+
+        {/* UX-017: Aggregate count */}
+        {overrides.length > 0 && (
+          <p className="text-xs text-muted-foreground">{overrides.length} override{overrides.length !== 1 ? "s" : ""} recorded</p>
+        )}
+
         {/* List */}
         {overrides.length === 0 ? (
-          <div className="rounded-[6px] border border-border bg-card p-8 text-center">
-            <p className="text-sm text-muted-foreground">No credential overrides yet</p>
+          <div className="flex flex-col items-center justify-center py-12 text-center px-4">
+            <div className="h-12 w-12 rounded-[6px] bg-muted flex items-center justify-center mb-3">
+              <ShieldCheck className="h-6 w-6 text-muted-foreground" />
+            </div>
+            <p className="text-sm font-medium text-foreground">No overrides yet</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              Overrides are recorded when shifts are opened with expired credentials. Nothing to show yet.
+            </p>
           </div>
         ) : (
           <div className="rounded-[6px] border border-border bg-card overflow-hidden divide-y divide-border">

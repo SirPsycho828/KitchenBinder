@@ -65,7 +65,7 @@ export function SettingsPage() {
   return (
     <div className="flex-1 overflow-y-auto">
       <div className="max-w-lg mx-auto p-4 space-y-3">
-        <h1 className="font-heading text-2xl text-foreground tracking-wide mb-4">SETTINGS</h1>
+        <h1 className="font-heading text-2xl text-foreground font-semibold mb-4">Settings</h1>
 
         <div className="rounded-[6px] border border-border bg-card overflow-hidden divide-y divide-border">
           {links.map((item) => (
@@ -150,7 +150,7 @@ export function SettingsPage() {
         <div className="pt-4">
           <Button
             variant="destructive"
-            className="w-full rounded-[4px]"
+            className="w-full rounded-[6px]"
             onClick={() => signOut()}
           >
             <LogOut className="w-4 h-4 mr-2" />

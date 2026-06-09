@@ -53,7 +53,7 @@ export function OnboardingPage() {
 
   if (loading) {
     return (
-      <div className="h-dvh flex items-center justify-center bg-cast-iron">
+      <div className="h-dvh flex items-center justify-center bg-background">
         <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full" />
       </div>
     )
@@ -135,27 +135,41 @@ export function OnboardingPage() {
   }
 
   return (
-    <div className="h-dvh flex flex-col bg-cast-iron">
+    <div className="h-dvh flex flex-col bg-primary">
       {/* Header */}
       <div className="pt-12 pb-4 px-6 text-center">
-        <h1 className="font-heading text-3xl text-cast-iron-foreground tracking-wide">
-          SET UP YOUR KITCHEN
+        <h1 className="font-heading text-3xl text-white font-semibold">
+          Set up your kitchen
         </h1>
-        <p className="text-cast-iron-foreground/50 text-sm mt-1">
+        <p className="text-white/60 text-sm mt-1">
           Step {step} of 3
         </p>
       </div>
 
       {/* Progress bar */}
-      <div className="flex gap-1.5 px-6 pb-6">
-        {[1, 2, 3].map((s) => (
-          <div
-            key={s}
-            className={`h-1 flex-1 rounded-full transition-colors duration-300 ${
-              s <= step ? "bg-primary" : "bg-white/10"
-            }`}
-          />
-        ))}
+      <div className="px-6 pb-6 space-y-2">
+        <div className="flex gap-1.5">
+          {[1, 2, 3].map((s) => (
+            <div
+              key={s}
+              className={`h-1 flex-1 rounded-full transition-colors duration-300 ${
+                s <= step ? "bg-accent" : "bg-white/20"
+              }`}
+            />
+          ))}
+        </div>
+        <div className="flex text-xs">
+          {(["Kitchen Type", "City", "Template"] as const).map((label, i) => (
+            <div
+              key={label}
+              className={`flex-1 text-center transition-colors duration-300 ${
+                i + 1 <= step ? "text-white/90" : "text-white/30"
+              }`}
+            >
+              {label}
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* Content area */}

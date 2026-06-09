@@ -152,8 +152,8 @@ export function LogEntryItem({
             entry.completed
               ? "bg-green-500 border-green-500"
               : canCheck
-                ? "border-neutral-300 hover:border-neutral-400"
-                : "border-neutral-200 hover:border-neutral-300"
+                ? "border-border hover:border-foreground/30"
+                : "border-border/60 hover:border-border"
           )}
           aria-label={entry.completed ? "Mark incomplete" : canCheck ? "Mark complete" : "Enter value first"}
         >
@@ -303,7 +303,7 @@ export function LogEntryItem({
                 onChange={(e) => setTempValue(e.target.value)}
                 onBlur={handleValueBlur}
                 placeholder="--"
-                className="w-20 rounded-md border border-neutral-300 px-2 py-1.5 text-sm text-center focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                className="w-20 rounded-md border border-border px-2 py-1.5 text-sm text-center focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
               />
               <span className="text-sm text-muted-foreground">
                 &deg;{entry.unit ?? "F"}

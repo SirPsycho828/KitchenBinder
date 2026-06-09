@@ -131,6 +131,10 @@ export function AddLocationPage() {
         <h1 className="text-lg font-semibold text-foreground">Add Location</h1>
       </div>
 
+      <p className="text-sm text-muted-foreground px-4 pb-2">
+        Set up an additional kitchen with its own templates and staff.
+      </p>
+
       {/* Step progress */}
       <div className="flex gap-2 px-6 pt-4">
         {[1, 2, 3].map((s) => (

@@ -232,7 +232,7 @@ export function TemplateEditPage() {
 
         {/* Items list */}
         <section>
-          <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
+          <h2 className="text-xs font-semibold text-muted-foreground mb-2">
             Items ({items.length})
           </h2>
           <div className="space-y-3">
@@ -336,7 +336,7 @@ export function TemplateEditPage() {
                         className={`flex-1 px-3 py-1.5 text-xs font-medium transition-colors ${
                           item.type === opt.value
                             ? "bg-primary text-white"
-                            : "bg-muted text-foreground hover:bg-neutral-200"
+                            : "bg-muted text-foreground hover:bg-muted/80"
                         }`}
                       >
                         {opt.label}
@@ -351,7 +351,7 @@ export function TemplateEditPage() {
                     type="button"
                     onClick={() => updateItem(index, { required: !item.required })}
                     className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors ${
-                      item.required ? "bg-primary" : "bg-neutral-200"
+                      item.required ? "bg-primary" : "bg-muted"
                     }`}
                     role="switch"
                     aria-checked={item.required}
@@ -381,7 +381,7 @@ export function TemplateEditPage() {
                             className={`px-4 py-1.5 text-xs font-medium transition-colors ${
                               item.unit === opt.value
                                 ? "bg-primary text-white"
-                                : "bg-muted text-foreground hover:bg-neutral-200"
+                                : "bg-muted text-foreground hover:bg-muted/80"
                             }`}
                           >
                             {opt.label}
@@ -404,7 +404,7 @@ export function TemplateEditPage() {
                               minValue: e.target.value ? Number(e.target.value) : null,
                             })
                           }
-                          placeholder="Optional"
+                          placeholder="e.g. 35"
                         />
                       </div>
                       <div className="flex flex-col gap-1.5 flex-1">
@@ -419,7 +419,7 @@ export function TemplateEditPage() {
                               maxValue: e.target.value ? Number(e.target.value) : null,
                             })
                           }
-                          placeholder="Optional"
+                          placeholder="e.g. 41"
                         />
                       </div>
                     </div>

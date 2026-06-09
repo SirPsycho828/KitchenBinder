@@ -9,6 +9,8 @@ import { InviteStaffDialog } from "@/components/InviteStaffDialog"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import type { User, StaffInvite } from "@/types"
+import { PageIntro } from "@/components/ux/PageIntro"
+import { GuidanceTip } from "@/components/ux/GuidanceTip"
 
 function formatPhone(raw: string): string {
   const digits = raw.replace(/\D/g, "")
@@ -122,6 +124,10 @@ export function StaffPage() {
           <h1 className="text-xl font-semibold text-foreground">Staff</h1>
         </div>
 
+        <PageIntro>
+          Invite team members by phone number. They'll sign in with the same number to join your kitchen automatically.
+        </PageIntro>
+
         {/* Invite button */}
         <div>
           {atCapacity ? (
@@ -136,11 +142,16 @@ export function StaffPage() {
               + Invite Staff Member
             </Button>
           )}
+          {!atCapacity && totalCount > 0 && (
+            <p className="text-xs text-muted-foreground text-center mt-1">
+              {staff.length} active{invites.length > 0 ? `, ${invites.length} pending` : ""} · {20 - totalCount} spots remaining
+            </p>
+          )}
         </div>
 
         {/* Active Staff section */}
         <section>
-          <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
+          <h2 className="text-xs font-semibold text-muted-foreground mb-2">
             Active ({staff.length})
           </h2>
           <div className="rounded-[6px] border border-border bg-card overflow-hidden divide-y divide-border">
@@ -163,7 +174,7 @@ export function StaffPage() {
                   className={
                     member.role === "owner"
                       ? "bg-primary text-white border-transparent hover:bg-primary shrink-0"
-                      : "bg-neutral-600 text-white border-transparent hover:bg-neutral-600 shrink-0"
+                      : "bg-secondary text-white border-transparent hover:bg-secondary shrink-0"
                   }
                 >
                   {member.role === "owner" ? "Owner" : "Staff"}
@@ -187,8 +198,8 @@ export function StaffPage() {
         {/* Pending Invites section */}
         {invites.length > 0 && (
           <section>
-            <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
-              Pending Invites ({invites.length})
+            <h2 className="text-xs font-semibold text-muted-foreground mb-2">
+              Pending invites ({invites.length})
             </h2>
             <div className="rounded-[6px] border border-border bg-card overflow-hidden divide-y divide-border">
               {invites.map((invite) => (
@@ -217,6 +228,12 @@ export function StaffPage() {
               ))}
             </div>
           </section>
+        )}
+
+        {invites.length > 0 && (
+          <GuidanceTip id="staff-invite-instructions">
+            Tell invited staff to download KitchenBinder and sign in with the same phone number you used. They'll be added automatically.
+          </GuidanceTip>
         )}
       </div>
 

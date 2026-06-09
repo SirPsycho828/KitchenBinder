@@ -329,7 +329,7 @@ export function ShiftDetailPage() {
               <div key={section.type}>
                 {/* Section header */}
                 <div className="px-4 pt-4 pb-2 flex items-center gap-2">
-                  <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
+                  <h2 className="text-sm font-semibold text-muted-foreground">
                     {section.label}
                   </h2>
                   <span className="text-xs text-muted-foreground">

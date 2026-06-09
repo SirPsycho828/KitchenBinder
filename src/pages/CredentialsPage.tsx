@@ -12,6 +12,9 @@ import { cn } from "@/lib/utils"
 import { CredentialFormDialog } from "@/components/CredentialFormDialog"
 import { ShieldCheck, ChevronRight, Plus } from "lucide-react"
 import type { Credential, CredentialType, User } from "@/types"
+import { PageIntro } from "@/components/ux/PageIntro"
+import { StatusSummary } from "@/components/ux/StatusSummary"
+import { GuidanceTip } from "@/components/ux/GuidanceTip"
 
 const CREDENTIAL_LABELS: Record<CredentialType, string> = {
   food_handler: "Food Handler Card",
@@ -30,7 +33,7 @@ function StatusBadge({ status }: { status: ReturnType<typeof computeCredentialSt
   return (
     <Badge
       className={cn(
-        "border-transparent shrink-0 text-[10px] uppercase tracking-wider font-semibold rounded-[2px]",
+        "border-transparent shrink-0 text-[10px] font-semibold rounded-[3px]",
         status === "valid" && "bg-success/10 text-success hover:bg-success/10",
         status === "expiring_soon" && "bg-warning/10 text-warning hover:bg-warning/10",
         status === "expired" && "bg-destructive/10 text-destructive hover:bg-destructive/10"
@@ -91,7 +94,7 @@ function PersonSection({ person, credentials, isOwner, onAddCredential, onEditCr
   return (
     <section>
       <div className="flex items-center justify-between mb-2">
-        <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+        <h2 className="text-xs font-semibold text-muted-foreground">
           {person.displayName || "Unnamed"}
         </h2>
         {isOwner && (
@@ -203,9 +206,27 @@ function OwnerCredentialsView({ locationId }: { locationId: string }) {
     return worstStatus(aCreds) - worstStatus(bCreds)
   })
 
+  const validCount = credentials.filter(c => computeCredentialStatus(c.expiresAt.toDate()) === "valid").length
+  const expiringCount = credentials.filter(c => computeCredentialStatus(c.expiresAt.toDate()) === "expiring_soon").length
+  const expiredCount = credentials.filter(c => computeCredentialStatus(c.expiresAt.toDate()) === "expired").length
+
   return (
     <>
       <div className="space-y-4">
+        {credentials.length > 0 && (
+          <StatusSummary
+            items={[
+              { label: "Valid", value: validCount, color: "success" },
+              { label: "Expiring", value: expiringCount, color: "warning" },
+              { label: "Expired", value: expiredCount, color: "destructive" },
+            ]}
+          />
+        )}
+
+        <GuidanceTip id="credential-alerts">
+          Credentials are checked daily. You'll receive SMS alerts when they're within 30 days of expiring, and again when expired.
+        </GuidanceTip>
+
         {sortedUsers.map((person) => (
           <PersonSection
             key={person.id}
@@ -321,7 +342,11 @@ export function CredentialsPage() {
   return (
     <div className="flex-1 overflow-y-auto">
       <div className="max-w-lg mx-auto p-4 space-y-4">
-        <h1 className="font-heading text-2xl text-foreground tracking-wide">CREDENTIALS</h1>
+        <h1 className="font-heading text-2xl text-foreground font-semibold">Credentials</h1>
+
+        <PageIntro>
+          Track food handler permits, ServSafe certs, and business licenses. You'll get alerts before they expire.
+        </PageIntro>
 
         {isOwner && activeLocation?.id ? (
           <OwnerCredentialsView locationId={activeLocation.id} />
