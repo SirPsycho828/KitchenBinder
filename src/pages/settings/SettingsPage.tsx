@@ -10,7 +10,7 @@ import {
   requestNotificationPermission,
   removeNotifications,
 } from "@/lib/notifications"
-import { ChevronRight, Plus, LogOut, Play } from "lucide-react"
+import { ChevronRight, Plus, LogOut, Play, RotateCcw } from "lucide-react"
 import { useTour } from "@/components/ux/AppTour"
 
 interface NavItem {
@@ -150,7 +150,18 @@ export function SettingsPage() {
           </div>
         </div>
 
-        <div className="rounded-[6px] border border-border bg-card overflow-hidden">
+        <div className="rounded-[6px] border border-border bg-card overflow-hidden divide-y divide-border">
+          <button
+            type="button"
+            onClick={() => navigate("/onboarding?mode=restart")}
+            className="w-full flex items-center justify-between px-4 py-4 hover:bg-muted/50 active:bg-muted transition-colors text-left"
+          >
+            <div className="flex flex-col gap-0.5">
+              <span className="text-sm font-medium text-foreground">Restart Setup Wizard</span>
+              <span className="text-xs text-muted-foreground">Walk through the initial setup again</span>
+            </div>
+            <RotateCcw className="w-4 h-4 text-muted-foreground/40 shrink-0 ml-3" />
+          </button>
           <button
             type="button"
             onClick={() => {
