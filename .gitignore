@@ -26,11 +26,15 @@ dist-ssr
 # Environment files
 .env
 .env.local
+.env.production
 .env.*.local
 
 # Cloud Functions build output and dependencies
 functions/lib/
 functions/node_modules/
+
+# OS files
+Thumbs.db
 
 # Git worktrees
 .worktrees/

@@ -2,12 +2,18 @@
   "name": "kitchenbinder",
   "private": true,
   "version": "0.0.0",
+  "description": "Kitchen compliance made simple — a mobile-first PWA for restaurant shift management, food safety checklists, and staff coordination.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SirPsycho828/KitchenBinder.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
@@ -52,6 +58,7 @@
     "typescript-eslint": "^8.18.2",
     "vite": "^6.0.5",
     "vite-plugin-pwa": "^1.3.0",
+    "vitest": "^4.1.9",
     "workbox-window": "^7.4.1"
   }
 }

@@ -54,6 +54,10 @@ export function AddLocationPage() {
   const handleSubmit = async () => {
     if (!kitchenType || !cityCode || !selectedTemplateId || !user) return
     if (submitting) return
+    if (!(cityCode in CITY_TIMEZONE_MAP)) {
+      toast.error("Invalid city selection")
+      return
+    }
 
     const systemTemplate = templatesCache.current.find((t) => t.id === selectedTemplateId)
     if (!systemTemplate) {
